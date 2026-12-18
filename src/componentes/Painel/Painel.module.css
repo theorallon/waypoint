@@ -1,0 +1,36 @@
+.painel {
+  min-width: 0;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 30%);
+  overflow: hidden;
+}
+
+/* Faixa de identidade no topo. */
+.painel::before {
+  content: '';
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg, var(--destaque) 50%, var(--violeta) 50% 75%, var(--ciano) 75%);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.375rem 0.5rem 0.375rem 1rem;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.conteudo {
+  padding: 0.25rem 1rem 1rem;
+}

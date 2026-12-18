@@ -21,3 +21,4 @@ mapas-offline/
 *.pmtiles
 *serviceAccount*.json
 *service-account*.json
+*.tsbuildinfo
