@@ -39,3 +39,13 @@ test('abre com nome acessível, fecha e devolve o foco', () => {
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(document.activeElement).toBe(abrir);
 });
+
+test('ignora evento close antigo se o diálogo foi reaberto, e trata cancelamento pelo Esc', () => {
+  render(<Exemplo />);
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir' }));
+  const dialogo = screen.getByRole('dialog', { name: 'Aviso' });
+  fireEvent(dialogo, new Event('close'));
+  expect(screen.getByRole('dialog', { name: 'Aviso' })).toBeDefined();
+  fireEvent(dialogo, new Event('cancel', { cancelable: true }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});

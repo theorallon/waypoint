@@ -1,0 +1,30 @@
+.conteudo {
+  display: grid;
+  gap: 0.75rem;
+}
+.conteudo > * {
+  margin: 0;
+}
+.resumo {
+  display: grid;
+  gap: 0.5rem;
+}
+.resumo > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.resumo dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.conteudo small {
+  color: var(--texto-secundario);
+}

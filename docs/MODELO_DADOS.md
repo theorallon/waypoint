@@ -1,6 +1,6 @@
 # Modelo lógico de dados JSON
 
-O modelo é **proposta de implementação baseada nas regras aprovadas**, não um schema já implementado. Campos em português sem acentos. Revisar tipos e restrições com DEV/DBA antes de codificar. Usar objetos indexados por ID para facilitar atualização parcial no Realtime Database; validar JSON por Zod na leitura/importação e por regras na nuvem quando aplicável.
+O modelo abaixo é a especificação lógica; a Fase 3 implementa o esquema inicial em `src/nucleo/dados/contratos.ts`, com envelope em `envelope.ts`. Regras de negócio operacionais serão fechadas nas suas fases. Campos em português sem acentos. Revisar tipos e restrições com DEV/DBA antes de codificar. Usar objetos indexados por ID para facilitar atualização parcial no Realtime Database; validar JSON por Zod na leitura/importação e por regras na nuvem quando aplicável.
 
 ## 1. Estrutura principal
 
@@ -138,3 +138,11 @@ A lista inicial é ilustrativa; o usuário cria e modifica suas próprias catego
 ## 8. Configurações
 
 Globais candidatas: categorias, preferências de prazos/retenção (90/30 dias aprovados como padrão; alteração futura a decidir), mapeamentos compartilháveis. Locais por dispositivo: GPS ativo (desligado por padrão, não persistir posição ao vivo), região/zoom/rotação, mapas baixados, estado de conexão, modo de entrada, fila pendente e dados de autenticação gerenciados pelo SDK. Decidir quais controles são por dispositivo antes de sincronizar, sem misturar configurações incompatíveis.
+
+## 9. Contratos efetivamente implementados na Fase 3
+
+- IDs UUID (exemplos anteriores com nomes legíveis são meramente ilustrativos e não passam no schema); ocorrência usa `missaoId:dataProgramada`. Datas de calendário ISO válidas; instantes UTC ISO; dias semana domingo=0, sábado=6.
+- Campos nomeados conforme código estrito Zod; configuração global inicial aceita casaId/fusoHorario, controles aceita mapas opcionais de teclado/controle. A definição de catálogos e regras de edição de domínio continua pendente; tipo de local temporário é registro com coordenadas e vínculo, sem ciclo de vida automático nesta fase.
+- Envelope: versaoEnvelope, namespace, revisaoLocal, idVersao opcional na ausência de gravação, dados, operacoesPendentes. Operação agrupa mudanças de um comando em uma escrita única; o ID de versão previne ABA após recarga. Não equivale a revisão do servidor. O conteúdo anterior/posterior é validado pelo contrato de cada coleção. A Fase 10 fechará o protocolo de envio, merge/ACK e redução de fila.
+- Metadados de revisão/timestamps do registro devem ser atualizados pelos serviços de domínio das fases seguintes. Não há exclusão/purge, conclusão, sync ou exportação nesta etapa.
+- Espaço de nomes de demonstração separado; produção inicial deve receber seu próprio namespace e futura vinculação segura ao UID. Não usar a demonstração como base real.

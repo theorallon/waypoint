@@ -6,7 +6,7 @@ export type Item = { id: string; nome: string; resumo: string; detalhe: string }
 type Propriedades = {
   itens: readonly Item[];
   escolhido?: string;
-  aoEscolher: (id: string) => void;
+  aoEscolher: (id: string, origem: HTMLButtonElement) => void;
 };
 
 export function Lista({ itens, escolhido, aoEscolher }: Propriedades) {
@@ -18,7 +18,7 @@ export function Lista({ itens, escolhido, aoEscolher }: Propriedades) {
           <Botao
             className={estilos.item}
             selecionado={item.id === escolhido}
-            onClick={() => aoEscolher(item.id)}
+            onClick={(evento) => aoEscolher(item.id, evento.currentTarget)}
           >
             <span>{item.nome}</span>
             <small>{item.resumo}</small>

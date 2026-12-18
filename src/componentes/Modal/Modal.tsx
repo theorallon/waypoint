@@ -13,10 +13,10 @@ export function Modal({ aberto, titulo, aoFechar, children }: Propriedades) {
     if (!aberto || !dialogo) return;
     const anterior = document.activeElement as HTMLElement | null;
     // showModal torna o resto da página inerte e fecha com Esc.
-    dialogo.showModal();
+    if (!dialogo.open) dialogo.showModal();
     return () => {
-      dialogo.close();
-      anterior?.focus();
+      if (dialogo.open) dialogo.close();
+      if (anterior?.isConnected) anterior.focus();
     };
   }, [aberto]);
 
@@ -30,7 +30,9 @@ export function Modal({ aberto, titulo, aoFechar, children }: Propriedades) {
         aoFechar();
       }}
       // Alguns navegadores fecham no segundo Esc sem emitir "cancel".
-      onClose={() => aberto && aoFechar()}
+      onClose={() => {
+        if (aberto && !ref.current?.open) aoFechar();
+      }}
     >
       <h2 id={idTitulo}>{titulo}</h2>
       {children}

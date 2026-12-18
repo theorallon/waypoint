@@ -2,7 +2,7 @@
 
 Aplicativo pessoal de organização da rotina por missões georreferenciadas. Especificação inicial 1.0 — 17/12/2026.
 
-O projeto tem a **fundação** (React + TypeScript + Vite) com uma tela base. Nenhuma funcionalidade, conta Firebase ou serviço foi criado. Estado detalhado em [PROGRESSO.md](docs/PROGRESSO.md).
+O projeto tem a fundação, navegação e interface demonstrativa da Fase 2 e o **núcleo local da Fase 3** (Zod, Zustand e JSON no LocalStorage). Em Ajustes, uma prova isolada permite gravar e recuperar missões fictícias. Ainda não há cadastro real de missões, mapa geográfico, PWA offline instalada, conta Firebase ou serviço externo. Estado detalhado em [PROGRESSO.md](docs/PROGRESSO.md).
 
 ## Como rodar
 
@@ -21,6 +21,16 @@ npm run verificar   # tipagem, lint, formatação, testes e build
 | `npm run format` / `format:check` | Aplica / confere o Prettier |
 | `npm test` / `npm run test:watch` | Vitest |
 | `npm run build` / `npm run preview` | Gera `dist/` / serve o build localmente |
+
+No PowerShell do Windows, se a execução de `npm.ps1` estiver bloqueada, utilize `npm.cmd ci`, `npm.cmd run verificar` e `npm.cmd run dev` (sem alterar a política de execução).
+
+### Verificar a persistência
+
+1. Abra o endereço de localhost informado pelo Vite e vá a Ajustes.
+2. Em **Demonstração de persistência local**, clique em Adicionar exemplo e confira as contagens.
+3. Recarregue a página (F5); o mesmo número de exemplos deve reaparecer.
+4. Abra outra aba na mesma origem e confirme que uma gravação reflete na outra.
+5. Não insira dados pessoais. A prova usa `waypoint:demonstracao-fase3:envelope`, isolada de quaisquer dados de uso real. O navegador precisa oferecer Web Locks em contexto seguro para permitir gravação coordenada. A reabertura do app totalmente sem rede só será testada com o Service Worker na Fase 11.
 
 Plano das provas de conceito: [FASE0_SPIKES.md](docs/FASE0_SPIKES.md). Não envie dados reais, senhas ou tokens ao repositório.
 

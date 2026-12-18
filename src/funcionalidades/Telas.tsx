@@ -5,6 +5,7 @@ import { Modal } from '../componentes/Modal/Modal';
 import { Painel } from '../componentes/Painel/Painel';
 import { Status } from '../componentes/Status/Status';
 import { LOCAIS, MISSOES } from './demonstracao';
+import { PainelPersistencia } from './persistencia/PainelPersistencia';
 import estilos from './Telas.module.css';
 
 function Detalhe({ item }: { item?: Item }) {
@@ -116,9 +117,13 @@ export function Ajustes() {
           </Painel>
         ))}
       </div>
+      <PainelPersistencia />
       <Botao onClick={() => setSobre(true)}>Sobre esta demonstração</Botao>
       <Modal aberto={sobre} titulo="Sobre esta demonstração" aoFechar={() => setSobre(false)}>
-        <p>Os dados são fictícios e nada é salvo ou sincronizado.</p>
+        <p>
+          Os dados das telas são fictícios. Apenas a demonstração de persistência salva dados de
+          teste neste navegador; nada é sincronizado.
+        </p>
       </Modal>
     </div>
   );

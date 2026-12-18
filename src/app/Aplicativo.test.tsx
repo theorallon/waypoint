@@ -41,10 +41,13 @@ test('mapa abre e fecha os detalhes; controles ficam indisponíveis', () => {
   abrir();
   expect(screen.getByRole<HTMLButtonElement>('button', { name: /Aproximar/ }).disabled).toBe(true);
 
+  const origem = screen.getByRole('button', { name: /Fazer compras/ });
+  origem.focus();
   clicar('button', /Fazer compras/);
   expect(screen.getByRole('region', { name: 'Fazer compras' })).toBeDefined();
   clicar('button', /Fechar detalhes/);
   expect(screen.queryByRole('region', { name: 'Fazer compras' })).toBeNull();
+  expect(document.activeElement).toBe(origem);
 });
 
 test('filtra missões e seleciona dia do calendário', () => {

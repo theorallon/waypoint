@@ -80,3 +80,7 @@ Backups somente manuais; nenhuma cópia diária/nuvem agendada. Lixeira não é 
 - Dois dispositivos: edição independente, incompatível, relógios diferentes, exclusão/restauração, duplicidade durante reenvio e purge.
 - Quota e dados corrompidos; exportação antes de mudanças; recuperação de backup inválido/válido; sessão sem rede; múltiplas abas.
 - Sem logs pessoais nem exposição de segredos durante testes. Se execução exigir conta real ou plano pago, só testar depois de autorização/alternativa gratuita; não fingir validação.
+
+## 7. Implementação local na Fase 3
+
+O repositório faz leitura/validação, comparação do ID de versão esperado, mutação da cópia, criação da fila e escrita singular sob Web Locks. O evento storage permite recarregar alterações externas; conflito local é rejeitado explicitamente, não mesclado automaticamente. Falha de quota preserva o JSON anterior; corrupção bloqueia gravações. Não cria backups automáticos nem cifra dados. Não há confirmação remota nem simulação de estado sincronizado. Testes injetados cobrem a concorrência, que ainda exige teste real em duas abas. A abertura offline do app shell, backup manual e protocolo de sincronização seguem pendentes.

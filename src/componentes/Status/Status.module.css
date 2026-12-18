@@ -14,3 +14,7 @@
 .alerta {
   color: var(--cor-alerta);
 }
+
+.erro {
+  color: var(--cor-erro);
+}
