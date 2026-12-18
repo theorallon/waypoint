@@ -75,3 +75,21 @@ Data da consolidação: 17/12/2026. As decisões mais recentes do proprietário 
 | Reprodução exata de assets, logotipos ou interface proprietária do jogo | Não utilizar; direção original. |
 
 Ao tomar nova decisão, registrar data, descrição, motivação, impacto em requisito/fase, e confirmação do proprietário quando relevante. Se surgir contradição, não sobrescrever a escolha antiga silenciosamente.
+
+## Decisões de implementação da Fase 4 (reversíveis; sujeitas à revisão do proprietário)
+
+- Missões sem checklist são concluídas manualmente; com checklist não vazio, completar os itens conclui. Desmarcar reabre; adicionar item pendente reabre; remover o último item de missão já concluída mantém a conclusão. Eventos são registrados apenas na transição efetiva.
+- Prazo de data inteira no fuso local do dispositivo (até o fim do dia). Missão futura é agendada; não permite conclusão/interação no checklist antes do início. A política de encerramento registra não realização sem criar terceiro status principal; encerradas aparecem em filtro separado. Para reativar uma missão com prazo vencido e política de encerramento, alterar prazo/política antes.
+- Filtros: Todas (exceto encerradas), Pendentes, Hoje, Próximas, Atrasadas, Concluídas, Encerradas; categoria, prioridade e vínculo. Hoje inclui missões disponíveis sem prazo; Próximas inclui agendadas e prazo futuro. Ordenação por atraso/hoje, depois prioridade e prazo/ID.
+- Categorias iniciais Casa, Compras, Estudos, Trabalho, Música, Pessoal, Outros são persistidas na primeira gravação, com IDs estáveis; personalização e criação/arquivamento na Fase 5. Campos de formulário usam limites 150 caracteres título, 3000 descrição, 200 por item e 100 itens por missão para evitar crescimento acidental.
+- Histórico/lixeira exibidos em Ajustes; exclusão confirmada armazena snapshot por 30 dias e preserva histórico. Restauração preserva ID original e incrementa revisão. Limpeza física 90/30 na Fase 11. Calendário do mês atual mostra projeção simples de início/prazo, sem implementar recorrência.
+- Não criar registros fictícios no namespace real nem incluir vínculos de locais ilustrativos. Na ausência de locais reais, salvar sem localização. Reparo de referência ao excluir/arquivar local será definido na Fase 5.
+
+## Decisões complementares da Fase 5 (reversíveis)
+
+- Categoria de local e categoria de missão são catálogos independentes; sugestões de nomes e ícones iniciais com IDs determinísticos, materializados no primeiro uso. Duplicidade de nome (sem distinção de caixa) bloqueada dentro do mesmo catálogo. Pelo menos uma categoria ativa por catálogo. Catálogo de ícones fechado e cor hexadecimal livre.
+- Local fixo ou temporário tem categoria obrigatória e coordenadas válidas; nome, descrição, endereço e link opcional; cor/ícone próprios opcionais, herdados da categoria quando vazios. Link HTTPS de hosts Google Maps admitidos, não interpretado automaticamente até Fase 7. Locais temporários arquivados manualmente; sem prazo automático nesta fase.
+- Casa: trocar apenas ID nas configurações, preservar registro anterior. Não transformar Casa em temporário nem excluí-la sem remover a definição. Arquivar Casa remove a definição, com aviso.
+- Ao arquivar local, exigir escolha explícita para todas as missões específicas pendentes; destino comum para a operação. Concluídas/encerradas e eventos históricos mantidos. Missões por categoria não mudam. Reativação do local é explícita. Se uma missão antiga for restaurada/reaberta, preserva seu vínculo arquivado identificado e pode ser editada para novo local; sem criação automática de pontos.
+- Exclusão de local/categoria só é permitida sem referências atuais ou em lixeira ainda restaurável; caso contrário, editar vínculos ou arquivar. Arquivamento de categoria não destrói referências, mas impede novos vínculos. O snapshot de histórico existente é independente. Lixeira 30 dias, sem mudança de esquema; restauração conflituosa por ID/nome recusada.
+- Fase 5 não consulta mapa/GPS ou rota, mantém coordenadas manuais, e seleção contextual usa locais cadastrados (POIs externos ficam na Fase 7). Nenhuma imagem, favorito, gamificação ou serviço novo. Sem mudança de paleta.

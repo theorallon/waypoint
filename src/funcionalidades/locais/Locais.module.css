@@ -1,0 +1,80 @@
+.tela {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  max-width: 90rem;
+  margin: auto;
+}
+.colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 1rem;
+  align-items: start;
+}
+.pilha,
+.formulario {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.acoes {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.duas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.opcoesIcone {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: 0.35rem;
+}
+.opcoesIcone button {
+  flex-direction: column;
+  font-size: 0.8rem;
+  padding: 0.35rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.amostra {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 1px solid #aaa;
+  flex-shrink: 0;
+}
+.preview {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.info {
+  color: var(--texto-secundario);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+.detalhes {
+  display: grid;
+  gap: 0.65rem;
+  overflow-wrap: anywhere;
+}
+.detalhes p {
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .colunas {
+    grid-template-columns: 1fr;
+  }
+  .tela {
+    padding: 0.75rem;
+  }
+}
+@media (max-width: 360px) {
+  .duas {
+    grid-template-columns: 1fr;
+  }
+}

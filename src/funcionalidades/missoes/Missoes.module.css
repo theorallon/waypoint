@@ -1,0 +1,176 @@
+.tela {
+  width: 100%;
+  padding: 1rem;
+}
+.tela h1 {
+  margin-bottom: 1rem;
+}
+.colunas {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+}
+.colunas > * {
+  min-width: 0;
+}
+@media (min-width: 56rem) {
+  .colunas {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+.listaPainel,
+.detalhe,
+.formulario,
+.secoes {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.listaPainel > *,
+.detalhe > *,
+.formulario > * {
+  margin: 0;
+  min-width: 0;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.acoes button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.filtros,
+.duasColunas {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+@media (min-width: 40rem) {
+  .duasColunas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filtros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.formulario {
+  padding-bottom: 0.75rem;
+}
+.formulario textarea {
+  resize: vertical;
+}
+.checklistForm {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  min-width: 0;
+}
+.checklistForm legend {
+  font-weight: 700;
+  padding: 0 0.25rem;
+}
+.itemForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.5rem;
+}
+.adicionarItem {
+  justify-self: start;
+}
+.mutuado {
+  color: var(--texto-secundario);
+  font-size: 0.875rem;
+}
+.descricao {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.metadados {
+  display: grid;
+  gap: 0.4rem;
+}
+.metadados > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 0.5rem;
+}
+.metadados dt {
+  color: var(--texto-secundario);
+}
+.metadados dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.prioridade {
+  border: 1px solid var(--borda-campo);
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--raio);
+  font-size: 0.85rem;
+  color: var(--texto-secundario);
+}
+.prioridade[data-prioridade='alta'] {
+  color: var(--prioridade-alta);
+  border-color: var(--prioridade-alta);
+}
+.checklist {
+  display: grid;
+  gap: 0.5rem;
+}
+.tituloChecklist {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+}
+.tituloChecklist h3 {
+  margin: 0;
+}
+.checklist progress {
+  width: 100%;
+  height: 0.6rem;
+  accent-color: var(--sucesso);
+}
+.itemChecklist {
+  display: flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  padding: 0.35rem 0.5rem;
+  gap: 0.75rem;
+  background: var(--superficie-elevada);
+  border-radius: var(--raio);
+  overflow-wrap: anywhere;
+}
+.itemChecklist input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  accent-color: var(--sucesso);
+}
+.marcado {
+  text-decoration: line-through;
+  color: var(--texto-secundario);
+}
+.registros {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.registros li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  background: var(--superficie-elevada);
+  border-radius: var(--raio);
+  overflow-wrap: anywhere;
+}
+.registros small {
+  color: var(--texto-secundario);
+}

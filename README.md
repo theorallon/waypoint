@@ -2,7 +2,7 @@
 
 Aplicativo pessoal de organização da rotina por missões georreferenciadas. Especificação inicial 1.0 — 17/12/2026.
 
-O projeto tem a fundação, navegação e interface demonstrativa da Fase 2 e o **núcleo local da Fase 3** (Zod, Zustand e JSON no LocalStorage). Em Ajustes, uma prova isolada permite gravar e recuperar missões fictícias. Ainda não há cadastro real de missões, mapa geográfico, PWA offline instalada, conta Firebase ou serviço externo. Estado detalhado em [PROGRESSO.md](docs/PROGRESSO.md).
+O projeto possui fundação, interface, núcleo local e **cadastro funcional de missões, locais e categorias (Fase 5)**. Missões, checklists, locais, categorias, filtros, histórico e lixeira utilizam JSON no LocalStorage. Mapa ainda ilustrativo, calendário inicial do mês atual, recorrências, GPS e sincronização pendentes. Estado detalhado em [PROGRESSO.md](docs/PROGRESSO.md).
 
 ## Como rodar
 
@@ -24,13 +24,25 @@ npm run verificar   # tipagem, lint, formatação, testes e build
 
 No PowerShell do Windows, se a execução de `npm.ps1` estiver bloqueada, utilize `npm.cmd ci`, `npm.cmd run verificar` e `npm.cmd run dev` (sem alterar a política de execução).
 
-### Verificar a persistência
+### Testar missões
 
-1. Abra o endereço de localhost informado pelo Vite e vá a Ajustes.
-2. Em **Demonstração de persistência local**, clique em Adicionar exemplo e confira as contagens.
-3. Recarregue a página (F5); o mesmo número de exemplos deve reaparecer.
-4. Abra outra aba na mesma origem e confirme que uma gravação reflete na outra.
-5. Não insira dados pessoais. A prova usa `waypoint:demonstracao-fase3:envelope`, isolada de quaisquer dados de uso real. O navegador precisa oferecer Web Locks em contexto seguro para permitir gravação coordenada. A reabertura do app totalmente sem rede só será testada com o Service Worker na Fase 11.
+1. Acesse o endereço de localhost mostrado pelo Vite. Abra Missões ou o painel do Mapa e clique em **Nova missão**.
+2. Preencha título, categoria, prioridade, prazo opcional e, se desejar, adicione itens ao checklist. Salve.
+3. Marque os itens; ao marcar o último, a missão é concluída. Sem checklist, use Concluir missão. Desmarque um item concluído para reabrir.
+4. Recarregue a página, navegue entre Mapa e Missões e confira que as alterações foram persistidas. A mesma missão aparece em ambas as telas.
+5. Exclua uma missão de teste, confirme e acesse Ajustes > Lixeira de missões para restaurá-la. Veja Ajustes > Histórico de missões para consultar eventos.
+6. A prova da Fase 3 continua isolada em Ajustes > Demonstração de persistência local. O namespace de uso real é `waypoint:local:envelope`. Não limpe os dados da origem/porta do navegador.
+
+### Testar locais e categorias
+
+1. Em **Locais > Novo local**, crie dois mercados fictícios (por exemplo, coordenadas 0, 0 e 0, 1), com a mesma categoria de local Mercado. Nenhuma consulta geográfica é feita.
+2. Selecione o primeiro, clique em **Nova missão da categoria**, informe título, categoria de missão e checklist. Selecione o segundo, abra a mesma missão e marque um item. Confira o primeiro e a lista geral: o checklist é compartilhado, não há cópias.
+3. Em **Locais > Categorias**, personalize nome, ícone e cor em cada catálogo separado. Um local pode herdar a personalização ou sobrescrevê-la. Crie também um local temporário, que pode ser arquivado manualmente.
+4. Defina um local fixo como Casa; defina outro. O antigo continua cadastrado. Arquive um local com missão pendente específica: escolha explicitamente o destino. Histórico e missões concluídas não são alterados. Confira a aba Arquivados e reative.
+5. Exclua um local sem referências ou categoria não utilizada; restaure em **Ajustes > Lixeira de locais e categorias**. Registros em uso devem ser arquivados ou desvinculados antes da exclusão.
+6. Recarregue no mesmo endereço/porta usado na Fase 4: os dados anteriores e os novos devem permanecer. Link Google Maps é apenas informativo/externo; não substitui as coordenadas manuais nesta etapa.
+
+Use dados fictícios para QA; antes de usar dados importantes, considere que backup manual, sincronização e proteção de sessão ainda não existem. A gravação depende de Web Locks em contexto seguro (localhost e HTTPS); a reabertura totalmente offline do app depende da Fase 11.
 
 Plano das provas de conceito: [FASE0_SPIKES.md](docs/FASE0_SPIKES.md). Não envie dados reais, senhas ou tokens ao repositório.
 

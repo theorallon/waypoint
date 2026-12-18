@@ -12,6 +12,17 @@ export type CodigoFalha =
 export type Falha = { ok: false; codigo: CodigoFalha; mensagem: string };
 export type Resultado<T> = { ok: true; valor: T } | Falha;
 export type AlterarDados = (dados: Dados) => undefined;
+export class ConflitoLocal extends Error {
+  constructor() {
+    super('Revisão local divergente');
+  }
+}
+/** Mensagens de regra de negócio controladas pela aplicação, sem dados pessoais. */
+export class RegraLocal extends Error {
+  constructor(mensagem: string) {
+    super(mensagem);
+  }
+}
 type Armazenamento = Pick<Storage, 'getItem' | 'setItem'>;
 type ExclusaoMutua = <T>(chave: string, tarefa: () => T) => Promise<T>;
 
@@ -115,8 +126,10 @@ export function criarRepositorio({
           const validacao = esquemaDados.safeParse(rascunho);
           if (!validacao.success) return falha('validacao');
           dados = validacao.data;
-        } catch {
-          return falha('validacao');
+        } catch (erro) {
+          if (erro instanceof RegraLocal)
+            return { ok: false, codigo: 'validacao', mensagem: erro.message };
+          return falha(erro instanceof ConflitoLocal ? 'conflito' : 'validacao');
         }
         const mudancas = gerarMudancas(atual.valor.dados, dados);
         if (!mudancas.length) return atual;

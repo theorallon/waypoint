@@ -72,3 +72,14 @@ Antes: registrar IDs de requisitos e critérios relevantes. Depois: executar scr
 - Falhas, limitações e não executados:
 - Evidência segura (sem dados pessoais):
 - Próxima ação:
+
+## Evidências Fase 4
+
+`npm run verificar`: 58 testes (12 arquivos), com testes adicionais para criação, campos inválidos, categorias e vínculos, conclusão automática/manual, reabertura, edição de checklist, conflitos de revisão, atraso e não realização, exclusão/restauração, recarga, falha de quota e projeções Mapa/Calendário. Os testes de interação usam jsdom, armazenamento/lock injetados e simulação de dialog. QA manual: em navegador real, repetir os fluxos em 320/390/768/1366 px, teclado e duas abas, confirmar foco, persistência e lixeira.
+
+## Evidências Fase 5
+
+- `locais/regras.test.ts`: separação de categorias, nomes duplicados, coordenadas e links, Casa fixa e troca, categoria compartilhada, arquivo com assinatura de revisão, referência da lixeira, restauração com mesmo ID, expiração e categoria mínima.
+- `app/Aplicativo.test.tsx`: criação de dois mercados, missão compartilhada e checklist único, ícone/cor de categoria personalizada, exclusão/restauração e arquivamento de Casa com missão pendente após escolha de destino.
+- Regressão automatizada: tipagem, lint, formatação, 69 testes e build. Bundle principal ultrapassa levemente 500 kB minificado (aviso não bloqueante). Nenhuma dependência nova.
+- QA manual ainda necessário: roteiro do README, responsividade 320/390/768/1366, navegação teclado/toque, Web Locks e persistência na origem anterior. Navegador real não estava executável nesta sessão; não declarar validação física.

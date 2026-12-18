@@ -50,3 +50,13 @@ Retenção aprovada: histórico de missões 90 dias, lixeira 30 dias. Sem servi�
 - Se a localização atual estiver ativa, indicador visível; uma captura pontual para cadastro registra um único ponto confirmado. Não registrar percurso.
 - Se não houver permissão ou precisão adequada, avisar e oferecer entrada manual. Não salvar coordenadas inválidas.
 - Backup manual e importação nunca incluem credenciais administrativas ou mapas. Confirmar restauração/mesclagem para evitar perda do estado atual; oferecer backup manual antes de importação destrutiva. Ver detalhes no documento de sincronização.
+
+## Implementação inicial de missões (Fase 4)
+
+Detalhamento técnico e decisões reversíveis em DECISOES.md. Serviços de domínio em `src/funcionalidades/missoes/regras.ts` usam data local sem hora, revisão por missão e histórico dentro da mesma transação; formulário captura a revisão de abertura para rejeitar edições antigas. Exclusão não afeta histórico, restauração não duplica ID. Recorrência e purge físico não implementados.
+
+## Implementação de locais e categorias (Fase 5)
+
+`locais/regras.ts` concentra validação, revisão, integridade, arquivamento e restauração. Os mesmos registros de missão são selecionados por `correspondeLocal`; selecionando um local ativo, são incluídas as missões específicas e da categoria, sem replicar dados. Em local arquivado, somente os vínculos específicos continuam na projeção. A categoria pode existir antes do local. O filtro de categoria de local inclui também missões específicas dos locais pertencentes a ela. Alterar categoria do local muda a associação derivada, sem alterar IDs das missões.
+
+As decisões complementares (Casa, temporários, arquivamento com destino explícito, exclusão e restauração protegidas) constam de DECISOES.md. Não se elimina histórico ao arquivar ou excluir local/categoria. Limpeza física das retenções segue na Fase 11.

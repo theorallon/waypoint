@@ -10,3 +10,15 @@
   flex-wrap: wrap;
   text-align: left;
 }
+
+.item span,
+.item small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}

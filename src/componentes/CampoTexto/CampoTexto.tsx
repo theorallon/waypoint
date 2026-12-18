@@ -3,7 +3,7 @@ import { Campo, type PropriedadesCampo } from '../Campo/Campo';
 
 export type PropriedadesCampoTexto = Omit<ComponentPropsWithRef<'input'>, 'type' | 'className'> &
   PropriedadesCampo & {
-    type?: 'text' | 'email' | 'password' | 'search' | 'tel' | 'url';
+    type?: 'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'date';
   };
 
 export function CampoTexto({

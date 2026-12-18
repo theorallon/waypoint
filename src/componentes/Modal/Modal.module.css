@@ -9,3 +9,9 @@
 .modal::backdrop {
   background: rgb(10 8 20 / 75%);
 }
+
+.amplo {
+  width: min(40rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+}

@@ -2,9 +2,25 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Botao } from '../Botao/Botao';
 import estilos from './Modal.module.css';
 
-type Propriedades = { aberto: boolean; titulo: string; aoFechar: () => void; children: ReactNode };
+type Propriedades = {
+  aberto: boolean;
+  titulo: string;
+  aoFechar: () => void;
+  children: ReactNode;
+  bloqueado?: boolean;
+  amplo?: boolean;
+  rotuloFechar?: string;
+};
 
-export function Modal({ aberto, titulo, aoFechar, children }: Propriedades) {
+export function Modal({
+  aberto,
+  titulo,
+  aoFechar,
+  children,
+  bloqueado = false,
+  amplo = false,
+  rotuloFechar = 'Fechar',
+}: Propriedades) {
   const ref = useRef<HTMLDialogElement>(null);
   const idTitulo = useId();
 
@@ -23,11 +39,11 @@ export function Modal({ aberto, titulo, aoFechar, children }: Propriedades) {
   return (
     <dialog
       ref={ref}
-      className={estilos.modal}
+      className={amplo ? estilos.modal + ' ' + estilos.amplo : estilos.modal}
       aria-labelledby={idTitulo}
       onCancel={(evento) => {
         evento.preventDefault();
-        aoFechar();
+        if (!bloqueado) aoFechar();
       }}
       // Alguns navegadores fecham no segundo Esc sem emitir "cancel".
       onClose={() => {
@@ -36,8 +52,8 @@ export function Modal({ aberto, titulo, aoFechar, children }: Propriedades) {
     >
       <h2 id={idTitulo}>{titulo}</h2>
       {children}
-      <Botao variante="primario" onClick={aoFechar}>
-        Fechar
+      <Botao variante="secundario" disabled={bloqueado} onClick={aoFechar}>
+        {rotuloFechar}
       </Botao>
     </dialog>
   );

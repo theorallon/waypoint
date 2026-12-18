@@ -1,11 +1,11 @@
 # Checkpoint de desenvolvimento — WAYPOINT
 
 **Última atualização:** 17/12/2026  
-**Estado:** Fase 2 aceita para avançar; núcleo local da Fase 3 implementado e aprovado nos testes executados, aguardando validação no computador do proprietário. Sem integrações externas ou funcionalidades finais de negócio.  
+**Estado:** Fases 1–4 aprovadas pelo proprietário; Fase 5 implementada e verificada automaticamente, aguardando teste do proprietário. Missões, locais e categorias reais armazenados localmente; sem integrações externas.  
 **Etapa conceitual:** concluída.  
 **Planejamento técnico:** concluído como especificação, validações pendentes.  
 **Prototipagem visual:** rascunho demonstrativo aprovado na paleta revisada, design documentado; não conectado a serviços reais.  
-**Fase atual de desenvolvimento:** Fase 3 (implementação entregue; validação física pendente). Spike 1 parcialmente validado.
+**Fase atual de desenvolvimento:** Fase 5 (implementação entregue, aguardando validação). Spike 1 validado parcialmente; PWA offline pendente.
 
 ## Entregue até agora
 
@@ -54,26 +54,46 @@
 - Status de erro implementado; restauração de foco no mapa e proteção do modal contra evento de fechamento antigo.
 - Verificações: tipagem, lint, formatação, **41 testes em 11 arquivos** e build passaram. Testes incluem LocalStorage simulado e LocalStorage do jsdom, recarga de instância, quota, corrupção, versão futura, referência inválida, namespace, concorrência com lock simulado, estado e UI de demonstração. O Chromium local não estava disponível na revisão anterior; não foi realizado QA físico nesta entrega.
 
+## Fase 4 — missões (17/12/2026)
+
+- Proprietário informou que a Fase 3 funcionou no seu computador e autorizou a Fase 4. Não foi informado o resultado individual de cada teste em múltiplas abas.
+- Dependências: React Hook Form 7.93.0, date-fns 4.4.0, somente bibliotecas locais (sem serviços).
+- `src/estado/DadosAplicacao.tsx`: store compartilhado real, namespace local separado da demo, observer storage, relógio local (atualização periódica/foco/visibilidade) e reconciliação de vencimentos. Erros de persistência aparecem na interface sem indicar sucesso falso.
+- `src/funcionalidades/missoes/regras.ts`: validação de entrada, categoria obrigatória, categorias iniciais persistidas na primeira gravação, vínculos existentes opcionais, edição por revisão, conclusão e reabertura, checklist com IDs estáveis, prioridade, datas e atraso, histórico e lixeira/restauração de missão.
+- `FormularioMissao`, `DetalhesMissao`, `PainelMissoes`, `HistoricoLixeira`: formulários, filtros, detalhes, checklist editável, ações de concluir, reabrir, editar, excluir com confirmação e restaurar. Foco e proteção contra fechamento durante gravação. Dados fictícios da Fase 2 não aparecem nessas telas.
+- Mapa ilustra a cartografia, mas lista as missões pendentes reais; painel e lista geral usam o mesmo estado. Locais sem cadastro até Fase 5. Calendário inicial do mês atual usa as missões reais com início/prazo no dia; navegação mensal, intervalos e recorrências ainda não implementados.
+- Histórico registra conclusão, não realização e reabertura com snapshot; lixeira restaura até 30 dias. Purge físico do histórico/lixeira permanece na Fase 11.
+- Verificações: `npm run verificar` aprovado (58 testes em 12 arquivos, tipagem/lint/format/build). Testes unitários e integração jsdom cobrem validação, CRUD, retenção lógica de restauração, conflito de revisão, prazo, checklist, filtros, erro de quota, persistência, mapa/calendário e lixeira.
+- Não houve QA visual em Chromium real nesta sessão (executável local indisponível); controle e celular físico não testados. ZIP será conferido por reinstalação limpa e testes.
+
+## Fase 5 — locais e categorias (17/12/2026)
+
+- Proprietário confirmou sucesso da Fase 4. Fase 5 implementada sobre seu pacote aprovado, sem migração de esquema, dependências adicionais, integração externa ou custos. A origem do LocalStorage permanece idêntica.
+- `src/funcionalidades/locais/`: CRUD de locais fixos/temporários, validação de coordenadas (decimal ponto ou vírgula), link HTTPS Google Maps opcional (sem resolução), categorias de missão/local separadas, personalização de nome/ícone/cor, herança de estilo, filtros, arquivamento/reativação de categorias e locais, exclusão e restauração em lixeira de 30 dias. Ícones Lucide de catálogo com visualização e cor hexadecimal.
+- Casa é uma referência exclusiva a local fixo ativo, substituível/removível; mudar a referência não desloca nem apaga o endereço antigo. Local temporário arquivado manualmente; política automática ainda não definida. Local arquivado com missões específicas pendentes exige reatribuição para outro local ativo, categoria ativa ou sem localização, em uma operação atômica; histórico e missões encerradas/concluídas preservados.
+- Missões podem ser atribuídas a uma categoria ainda sem locais cadastrados. Ao selecionar local, a lista contextual reúne missões específicas e da categoria na mesma projeção, com checklist e status únicos; criação contextual preseleciona o vínculo. Categorias arquivadas não são oferecidas para novos vínculos; referências antigas permanecem válidas. Exclusão bloqueada se houver referências atuais/restauráveis ou se for Casa. Lixeira preserva IDs.
+- Mapas geográficos, GPS, captura de localização atual, interpretação de links e POIs não implementados, sem dados de localização de terceiros coletados. Sem favoritos ou mídia. Arquivamento manual de temporários e retenção física ficam sujeitos a revisão/purge na fase de gestão de dados.
+- Verificação: `npm run verificar` passou com 69 testes em 13 arquivos, incluindo testes de domínio e integração com jsdom. Build passou; aviso de chunk principal acima de 500 kB, otimização futura. QA visual real não executado: lançador Chromium estava presente, binário ausente.
+
 ## Ainda não executado
 
-- Testes no Windows/celular e navegador real das Web Locks, do evento storage entre abas e da acessibilidade visual.
-- Reabertura do app com a rede desligada após fechar: exige app shell offline/Service Worker da Fase 11. O núcleo não depende de rede, mas a PWA ainda não está implementada. Spike 1 ainda não encerrado.
-- Migração de versões futuras (nenhuma versão anterior existe), validação do catálogo Lucide, política de duplicidade/arquivamento de categorias, conclusão automática/reabertura, prazos, recorrências, retenção e lixeira operacional, conflitos remotos/ACK e backup manual.
-- Fases 4 a 12; sem cadastro real, Firebase, mapa real, controle, PWA ou deployment.
+- QA manual no navegador real de cada fluxo desta entrega, teclado/toque e Web Locks em todos os dispositivos; reabertura offline completa depende da Fase 11.
+- GPS, cartografia real, POIs, interpretação de links e posição atual, recorrências e calendário mensal completo, controle/remapeamento, Firebase Auth/RTDB/Hosting e sync, segurança de sessão, backups manuais e purge físico em 90/30 dias.
+- Sem integração externa, nenhuma publicação. Não usar dados importantes antes de avaliar o risco de armazenamento apenas local.
 
 ## Próxima entrega exata
 
-1. Proprietário: `npm.cmd ci`, `npm.cmd run verificar`, `npm.cmd run dev`; testar Ajustes > Demonstração de persistência local, recarga F5 e duas abas. Relatar erros. A prova usa dados exclusivamente fictícios.
-2. Após aprovação, Fase 4 — Missões: criar serviços/regras do domínio para criar, editar, concluir/reabrir, excluir em lixeira, checklist e atraso; usar namespace local real separado do exemplo. Decidir regras complementares da Fase 4 conforme documentação; disponibilizar categorias mínimas editáveis posteriormente. Implementar formulários e integrar lista, mapa ilustrativo e filtros ao mesmo estado, sem misturar dados demo. Nenhum Firebase ou GPS.
+1. Proprietário: `npm.cmd ci`, `npm.cmd run verificar`, `npm.cmd run dev`; executar o roteiro de locais e categorias no README. Validar dados anteriores, Casa, dois mercados com checklist único, arquivamento e lixeira. Se aprovado, registrar checkpoint Git local.
+2. Fase 6 — recorrências e calendário: fechar as regras complementares e implementar diária/semanal com dias específicos, repetição por período e missão única em intervalo, ocorrências independentes, perda configurável, calendário mensal navegável, criação por data. Não antecipar mapa ou Firebase.
 
 ## Checklist de fases
 
 - [ ] Fase 0 — preparação e redução de riscos
 - [x] Fase 1 — fundação
 - [x] Fase 2 — identidade visual e navegação (aceita para avançar; testes físicos pendentes)
-- [ ] Fase 3 — núcleo de dados local (implementado, aguarda validação do proprietário)
-- [ ] Fase 4 — missões
-- [ ] Fase 5 — locais e categorias
+- [x] Fase 3 — núcleo de dados local (aprovada pelo proprietário)
+- [x] Fase 4 — missões (aprovada pelo proprietário)
+- [ ] Fase 5 — locais e categorias (implementada; aguarda validação do proprietário)
 - [ ] Fase 6 — recorrências e calendário
 - [ ] Fase 7 — mapa e GPS
 - [ ] Fase 8 — rotas e mapas offline
@@ -92,11 +112,12 @@
 | 17/12/2026 / Fase 2 (parte 2) | `CampoTexto`, `Selecao`, testes, demonstração | `verificar` ok (15 testes); Chromium headless 320/390/768/1366 px | Revisão do proprietário. |
 | 17/12/2026 / Fase 2 (conclusão) | Modal, status, ícones, rotas e telas | `verificar` ok (19 testes); Chromium headless 320/390/768/1366 px | Revisão do proprietário. |
 | 17/12/2026 / Fase 3 | Contratos, envelope, repositório, Zustand, demonstração de persistência e ajustes de foco/status | `npm run verificar` ok (41 testes/11 arquivos); build ok | QA real de duas abas, Windows e mobile ainda pendente. |
+| 17/12/2026 / Fase 4 | Missões, checklist, histórico/lixeira, projeções mapa/calendário e estado real | `verificar` ok (58 testes/12 arquivos), build ok | Validação manual no Windows; Fase 5 após aprovação. |
+| 17/12/2026 / Fase 5 | Locais, categorias, Casa, vínculos contextuais, arquivamento, lixeira | `verificar` ok (69 testes/13 arquivos); build ok com aviso de bundle | QA do proprietário e Fase 6 após aprovação. |
 
 ### Handoff da última sessão
 
-- Última tarefa: núcleo local, Fase 3. A implementação está pronta para o teste do proprietário.
-- Arquivos: `src/nucleo/dados/`, `src/estado/`, `src/funcionalidades/persistencia/`, pequenas alterações de UI, `package.json`/lockfile, documentação.
-- Comandos (Linux): `npm run verificar` passou 41 testes e o build. Não houve publicação, commit ou alteração do repositório do proprietário.
-- Testes simulados não equivalem a prova de Web Locks ou fechamento offline em celular. Executar QA real no proprietário e completar spike 1 com Service Worker.
-- Próximo passo: validar a demonstração, aprovar Fase 3 e implementar Fase 4. Não descarte alterações existentes.
+- Última tarefa: Fase 5. Envelope versão 1 e namespace `local` preservados. A demonstração permanece isolada.
+- Arquivos principais: `src/funcionalidades/locais/`, `src/funcionalidades/missoes/`, `src/funcionalidades/Telas.tsx`, `src/componentes/Icone/IconeCatalogo.tsx`, `src/nucleo/dados/catalogoIcones.ts`, `src/nucleo/dados/repositorio.ts`.
+- Verificação: 69 testes e build aprovados no Linux; QA visual real indisponível. Não equivale a PWA instalada/reaberta offline.
+- Próxima ação: QA do proprietário e Fase 6 conforme ROADMAP.md. Preservar armazenamento existente e não antecipar integrações.

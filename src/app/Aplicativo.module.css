@@ -85,3 +85,13 @@
     font-size: 0.875rem;
   }
 }
+
+.erroDados {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--cor-erro);
+}

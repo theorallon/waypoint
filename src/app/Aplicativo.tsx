@@ -3,18 +3,31 @@ import { NavLink, Navigate, Route, Routes } from 'react-router';
 import { Icone } from '../componentes/Icone/Icone';
 import { Status } from '../componentes/Status/Status';
 import { Mapa } from '../funcionalidades/Mapa';
-import { Ajustes, Calendario, Locais, Missoes } from '../funcionalidades/Telas';
+import { Ajustes, Calendario, Locais } from '../funcionalidades/Telas';
+import { TelaMissoes } from '../funcionalidades/missoes/PainelMissoes';
+import { DadosAplicacao, useDadosAplicacao } from '../estado/DadosAplicacao';
+import type { Repositorio } from '../nucleo/dados/repositorio';
+import { Botao } from '../componentes/Botao/Botao';
 import estilos from './Aplicativo.module.css';
 
 const ABAS = [
   { rota: '/', nome: 'Mapa', icone: Map, tela: <Mapa /> },
-  { rota: '/missoes', nome: 'Missões', icone: ListChecks, tela: <Missoes /> },
+  { rota: '/missoes', nome: 'Missões', icone: ListChecks, tela: <TelaMissoes /> },
   { rota: '/calendario', nome: 'Calendário', icone: CalendarDays, tela: <Calendario /> },
   { rota: '/locais', nome: 'Locais', icone: MapPin, tela: <Locais /> },
   { rota: '/ajustes', nome: 'Ajustes', icone: Settings, tela: <Ajustes /> },
 ];
 
-export function Aplicativo() {
+export function Aplicativo({ repositorio }: { repositorio?: Repositorio }) {
+  return (
+    <DadosAplicacao repositorio={repositorio}>
+      <Estrutura />
+    </DadosAplicacao>
+  );
+}
+
+function Estrutura() {
+  const { falha, ocupado, recarregar } = useDadosAplicacao();
   return (
     <div className={estilos.aplicativo}>
       <a className={estilos.pular} href="#conteudo">
@@ -24,7 +37,7 @@ export function Aplicativo() {
         <span className={estilos.marca}>WAYPOINT</span>
         <span className={estilos.indicadores}>
           <Status texto="GPS desligado" />
-          <Status tom="alerta" texto="Sem sincronização" />
+          <Status tom="alerta" texto={ocupado ? 'Salvando localmente…' : 'Sem sincronização'} />
         </span>
       </header>
       <nav className={estilos.abas} aria-label="Principal" data-grupo-navegacao="">
@@ -35,6 +48,14 @@ export function Aplicativo() {
           </NavLink>
         ))}
       </nav>
+      {falha && (
+        <div role="alert" className={estilos.erroDados}>
+          <Status tom="erro" texto={falha.mensagem} />
+          <Botao disabled={ocupado} onClick={recarregar}>
+            Recarregar dados
+          </Botao>
+        </div>
+      )}
       <main id="conteudo" tabIndex={-1} className={estilos.conteudo}>
         <Routes>
           {ABAS.map((aba) => (
