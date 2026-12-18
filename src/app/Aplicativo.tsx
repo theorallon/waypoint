@@ -1,67 +1,51 @@
-import { useState } from 'react';
-import { Botao } from '../componentes/Botao/Botao';
-import { CampoTexto } from '../componentes/CampoTexto/CampoTexto';
-import { Painel } from '../componentes/Painel/Painel';
-import { Selecao } from '../componentes/Selecao/Selecao';
+import { CalendarDays, ListChecks, Map, MapPin, Settings } from 'lucide-react';
+import { NavLink, Navigate, Route, Routes } from 'react-router';
+import { Icone } from '../componentes/Icone/Icone';
+import { Status } from '../componentes/Status/Status';
+import { Mapa } from '../funcionalidades/Mapa';
+import { Ajustes, Calendario, Locais, Missoes } from '../funcionalidades/Telas';
 import estilos from './Aplicativo.module.css';
 
-const OPCOES = ['Rosa', 'Violeta', 'Ciano'];
+const ABAS = [
+  { rota: '/', nome: 'Mapa', icone: Map, tela: <Mapa /> },
+  { rota: '/missoes', nome: 'Missões', icone: ListChecks, tela: <Missoes /> },
+  { rota: '/calendario', nome: 'Calendário', icone: CalendarDays, tela: <Calendario /> },
+  { rota: '/locais', nome: 'Locais', icone: MapPin, tela: <Locais /> },
+  { rota: '/ajustes', nome: 'Ajustes', icone: Settings, tela: <Ajustes /> },
+];
 
 export function Aplicativo() {
-  const [escolha, setEscolha] = useState('Rosa');
-
-  const [nome, setNome] = useState('');
-  const [nomeVisitado, setNomeVisitado] = useState(false);
-
   return (
-    <div>
+    <div className={estilos.aplicativo}>
+      <a className={estilos.pular} href="#conteudo">
+        Ir para o conteúdo
+      </a>
       <header className={estilos.cabecalho}>
         <span className={estilos.marca}>WAYPOINT</span>
+        <span className={estilos.indicadores}>
+          <Status texto="GPS desligado" />
+          <Status tom="alerta" texto="Sem sincronização" />
+        </span>
       </header>
-      <main className={estilos.conteudo}>
-        <Painel titulo="Fase 2: identidade visual" nivelTitulo={1}>
-          <p className={estilos.texto}>
-            Demonstração de componentes. Missões, mapa, locais e calendário ainda não foram
-            implementados. Nenhum dado é salvo ou sincronizado.
-          </p>
-        </Painel>
-        <Painel titulo="Botões" recolhivel>
-          <div className={estilos.linha}>
-            <Botao variante="primario">Primário</Botao>
-            <Botao>Secundário</Botao>
-            <Botao variante="discreto">Discreto</Botao>
-            <Botao disabled>Desabilitado</Botao>
-          </div>
-        </Painel>
-        <Painel titulo="Seleção" recolhivel>
-          <div className={estilos.linha} role="group" aria-label="Cor de exemplo">
-            {OPCOES.map((opcao) => (
-              <Botao key={opcao} selecionado={escolha === opcao} onClick={() => setEscolha(opcao)}>
-                {opcao}
-              </Botao>
-            ))}
-          </div>
-        </Painel>
-        <Painel titulo="Campos" recolhivel>
-          <div className={estilos.campos}>
-            <CampoTexto
-              rotulo="Nome de exemplo"
-              ajuda="Saia do campo vazio para ver o erro."
-              required
-              value={nome}
-              onChange={(evento) => setNome(evento.target.value)}
-              onBlur={() => setNomeVisitado(true)}
-              erro={nomeVisitado && !nome.trim() ? 'preencha o nome.' : undefined}
-            />
-            <Selecao
-              rotulo="Opção de exemplo"
-              textoVazio="Escolha uma opção"
-              opcoes={OPCOES.map((opcao) => ({ valor: opcao, rotulo: opcao }))}
-            />
-            <CampoTexto rotulo="Campo desabilitado" value="Indisponível" disabled readOnly />
-          </div>
-        </Painel>
+      <nav className={estilos.abas} aria-label="Principal" data-grupo-navegacao="">
+        {ABAS.map((aba) => (
+          <NavLink key={aba.rota} to={aba.rota} end className={estilos.aba} data-navegavel="">
+            <Icone de={aba.icone} />
+            {aba.nome}
+          </NavLink>
+        ))}
+      </nav>
+      <main id="conteudo" tabIndex={-1} className={estilos.conteudo}>
+        <Routes>
+          {ABAS.map((aba) => (
+            <Route key={aba.rota} path={aba.rota} element={aba.tela} />
+          ))}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
+      <footer className={estilos.comandos}>
+        Tab: navegar · Enter: selecionar · Esc: fechar janela
+      </footer>
     </div>
   );
 }

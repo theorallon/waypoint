@@ -1,0 +1,12 @@
+.lista {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  width: 100%;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  text-align: left;
+}

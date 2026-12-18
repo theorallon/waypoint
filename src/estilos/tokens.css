@@ -6,6 +6,10 @@
   --superficie-elevada: #352747;
   --selecao-fundo: #3d2a50;
   --borda: #56466b;
+  --mapa-terra: #7a858d;
+  --mapa-agua: #418fa6;
+  --mapa-via-principal: #e0d9ed;
+  --mapa-via-secundaria: #c3cad7;
   --borda-campo: color-mix(in srgb, var(--borda), var(--texto-secundario) 50%);
   --texto: #f8f5ff;
   --texto-secundario: #cdbce6;
@@ -18,4 +22,12 @@
   --prioridade-alta: #ff99d8;
   --raio: 0.5rem;
   color-scheme: dark;
+}
+
+:root {
+  --cor-foco: var(--destaque);
+  --cor-erro: var(--prioridade-alta);
+  --cor-sucesso: var(--sucesso);
+  --cor-alerta: var(--violeta);
+  --alvo-toque: 2.75rem;
 }

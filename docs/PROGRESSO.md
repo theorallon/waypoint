@@ -1,11 +1,11 @@
 # Checkpoint de desenvolvimento — WAYPOINT
 
 **Última atualização:** 17/12/2026  
-**Estado:** Fase 2 partes 1 (aprovada) e 2 (aguardando revisão). Nenhuma funcionalidade ou integração.  
+**Estado:** Fase 2 implementada, aguardando revisão do proprietário. Sem persistência, integrações ou funcionalidades de negócio.  
 **Etapa conceitual:** concluída.  
 **Planejamento técnico:** concluído como especificação, validações pendentes.  
 **Prototipagem visual:** rascunho demonstrativo aprovado na paleta revisada, design documentado; não conectado a serviços reais.  
-**Fase atual de desenvolvimento:** Fase 2, parte 2. Spikes da Fase 0 ainda não executados.
+**Fase atual de desenvolvimento:** Fase 2 (implementada, não aprovada). Spikes da Fase 0 ainda não executados.
 
 ## Entregue até agora
 
@@ -35,18 +35,26 @@
 - Token `--borda-campo` (mistura de `--borda` e `--texto-secundario`) para contraste das bordas.
 - Alterados: `src/app/`, `src/estilos/tokens.css`, `.gitignore` (`*.tsbuildinfo`). Removida a pasta vazia `src/componentes/{Botao,Painel}`.
 
+## Fase 2 — conclusão da implementação (17/12/2026)
+
+- Partes 1 e 2 aprovadas pelo proprietário.
+- Componentes: `Modal`, `Status`, `Icone`, `ListaDetalhe`; tokens semânticos e estilos globais.
+- React Router (`BrowserRouter`) com Mapa, Missões, Calendário, Locais e Ajustes; dependências `react-router` e `lucide-react`.
+- Telas em `src/funcionalidades/`, com dados fictícios em `demonstracao.ts`. Mapa ilustrativo, sem cartografia.
+- A demonstração de componentes da tela base foi substituída pelas telas; `CampoTexto` e `Selecao` seguem com testes, ainda sem uso em tela.
+
 ## Ainda não executado
 
-- Restante da Fase 2: modal, ícone, status, reset CSS completo, abas/rotas e telas iniciais.
-- Integração real com React Hook Form (só o contrato foi simulado).
-- Testes desta parte no Windows, em celular real (toque e lista nativa do `select`), Firefox, Safari e leitor de tela.
-- Spikes da Fase 0; dados, missões, Firebase, mapas, PWA, controle.
-- Cor definitiva de erro não está definida no DESIGN_SYSTEM; usada `--prioridade-alta` com ícone e texto "Erro:". Confirmar com o proprietário.
+- Aprovação visual; Windows, celular real (toque), Firefox, Safari e leitor de tela.
+- Controle: só marcações `data-*`. GPS, zoom e sincronização aparecem como indisponíveis.
+- Publicação: rotas internas vão exigir regra de reescrita no Hosting.
+- Spikes da Fase 0; dados, missões reais, Firebase, mapas, PWA.
+- Cor de erro definitiva a confirmar.
 
 ## Próxima entrega exata
 
-Após aprovação, Fase 2 parte 3: componentes `Modal` (elemento `dialog`) e `Status`.
-Aceite: foco preso no modal e devolvido ao fechar; Esc fecha; status com texto além da cor; 320 px; `npm run verificar` passa.
+Após aprovação, Fase 3: contratos Zod versionados, IDs offline, repositório LocalStorage e Zustand, com testes de quota, corrupção e recarga (spike 1).
+Aceite: dados fictícios persistem após recarregar; falha de escrita ou JSON corrompido é informada sem perda silenciosa; `npm run verificar` passa.
 
 ## Checklist de fases
 
@@ -72,13 +80,14 @@ Aceite: foco preso no modal e devolvido ao fechar; Esc fecha; status com texto a
 | 17/12/2026 / Fase 0-1 | Base do projeto, plano de spikes, README | `npm run verificar` ok (1 teste); preview em Chromium headless 320 e 1366 px sem erros | Validar no computador do proprietário. |
 | 17/12/2026 / Fase 2 (parte 1) | `Botao`, `Painel`, demonstração e testes | `verificar` ok (8 testes); Chromium headless 320/390/768/1366 px | Revisão do proprietário. |
 | 17/12/2026 / Fase 2 (parte 2) | `CampoTexto`, `Selecao`, testes, demonstração | `verificar` ok (15 testes); Chromium headless 320/390/768/1366 px | Revisão do proprietário. |
+| 17/12/2026 / Fase 2 (conclusão) | Modal, status, ícones, rotas e telas | `verificar` ok (19 testes); Chromium headless 320/390/768/1366 px | Revisão do proprietário. |
 
 ### Handoff da última sessão
 
-- Última tarefa: Fase 2, parte 2 (detalhes acima).
-- Comandos (Linux): `npm run verificar` passou, 15 testes. Navegador headless: sem rolagem lateral, controles com 44 px ou mais; em 320 px, Tab e digitação na seleção funcionaram.
-- Testes manuais em hardware: não realizados.
+- Última tarefa: implementação da Fase 2 (detalhes acima).
+- Comandos (Linux): `npm run verificar` passou, 19 testes; `npm audit` sem vulnerabilidades.
+- Navegador headless: sem rolagem lateral nas cinco telas; foco no modal e devolução após Esc; toque emulado em 390 px.
 - Git: estado no computador do proprietário não verificado.
-- Decisões aguardadas: aprovação da parte 2 e cor de erro. Não iniciar a parte 3 sem aprovação.
+- Decisões aguardadas: aprovação da Fase 2 (marcar no checklist só depois). Não iniciar a Fase 3 antes disso.
 
 Se a sessão foi interrompida, conferir arquivos, git status/diff e testes antes de retomar. Não declarar commit, publicação, configuração de serviço ou teste que não aconteceu.

@@ -1,0 +1,11 @@
+.modal {
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1rem;
+  background: var(--superficie-elevada);
+  color: var(--texto);
+  border: 1px solid var(--borda-campo);
+  border-radius: var(--raio);
+}
+.modal::backdrop {
+  background: rgb(10 8 20 / 75%);
+}

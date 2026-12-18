@@ -1,0 +1,41 @@
+.tela {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  max-width: 60rem;
+  padding: 1rem;
+}
+.tela > * {
+  margin: 0;
+}
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.colunas,
+.cartoes {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+@media (min-width: 48rem) {
+  .colunas,
+  .cartoes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.calendario {
+  max-width: 40rem;
+  padding: 0.5rem 0.25rem;
+}
+.grade {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(var(--alvo-toque), 1fr));
+  text-align: center;
+}
+.grade button {
+  min-width: 0;
+  padding: 0;
+  gap: 0.125rem;
+}
