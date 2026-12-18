@@ -126,7 +126,12 @@ export function TelaLocais() {
         <div className={estilos.colunas}>
           <Painel titulo="Locais cadastrados">
             <div className={estilos.pilha}>
-              <Botao variante="primario" disabled={bloqueado} onClick={() => abrir('novo')}>
+              <Botao
+                data-comando-adicional=""
+                variante="primario"
+                disabled={bloqueado}
+                onClick={() => abrir('novo')}
+              >
                 Novo local
               </Botao>
               <div className={estilos.acoes} role="group" aria-label="Situação dos locais">
@@ -234,7 +239,11 @@ export function TelaLocais() {
                     </a>
                   )}
                   <div className={estilos.acoes}>
-                    <Botao disabled={bloqueado} onClick={() => abrir('editar', selecionado)}>
+                    <Botao
+                      data-comando-secundario=""
+                      disabled={bloqueado}
+                      onClick={() => abrir('editar', selecionado)}
+                    >
                       Editar local
                     </Botao>
                     {!selecionado.arquivadoEm && selecionado.tipo === 'fixo' && (

@@ -117,3 +117,10 @@ Ao tomar nova decisão, registrar data, descrição, motivação, impacto em req
 - Substituição do provedor cartográfico online por VersaTiles Colorful e Photon sem chave; preservar MapLibre e os dados. Motivo: termos da instância pública antes usada e simplicidade/custo zero. Não há cobrança nem garantia de uptime.
 - Rotas internas por OSRM/FOSSGIS, acesso explícito e baixa frequência; Google Maps externo. Rota e coordenadas de consulta não são armazenadas no app.
 - Mapas offline por extração do arquivo diário oficial Protomaps ou importação regional; OPFS local (sem IndexedDB ou relacional), limites descritos no README. Não baixar tiles públicos em massa. Estilo sem nomes de vias nesta fase; seleção manual de região. Não afirmar fase concluída antes de teste real.
+
+
+## Fase 9 — decisões operacionais reversíveis (18/12/2026)
+
+- Proprietário autorizou avanço apesar de aparente falha do mapa offline. Requisito offline não excluído, pendência antes da versão 1.0.
+- Mapeamentos por dispositivo, dois contextos, entrada principal/alternativa, zona morta 0,23, limiar 0,55, repetição 360/110 ms, comandos de mapa no teclado WASD/IJKL, Q/E abas, F View, M Menu, F2 editor. Restaurar os padrões com confirmação. Hardware real ainda precisa ser aprovado.
+- Diálogos próprios para texto/select/data; seletores nativos de arquivos dependem do sistema. Nenhuma vibração, conta ou dependência adicional.

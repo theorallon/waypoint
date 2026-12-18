@@ -89,7 +89,12 @@ export function GerenciarCategorias({ dados }: { dados: Dados }) {
           titulo={colecao === 'categoriasMissoes' ? 'Categorias de missão' : 'Categorias de local'}
         >
           <div className={estilos.pilha}>
-            <Botao variante="primario" disabled={bloqueado} onClick={() => abrir('nova')}>
+            <Botao
+              data-comando-adicional=""
+              variante="primario"
+              disabled={bloqueado}
+              onClick={() => abrir('nova')}
+            >
               Nova categoria
             </Botao>
             <div className={estilos.acoes} role="group" aria-label="Situação das categorias">
@@ -137,7 +142,11 @@ export function GerenciarCategorias({ dados }: { dados: Dados }) {
               </div>
               <p>{referencias} vínculo(s) existente(s), incluindo registros restauráveis.</p>
               <div className={estilos.acoes}>
-                <Botao disabled={bloqueado} onClick={() => abrir('editar', selecionada)}>
+                <Botao
+                  data-comando-secundario=""
+                  disabled={bloqueado}
+                  onClick={() => abrir('editar', selecionada)}
+                >
                   Editar categoria
                 </Botao>
                 <Botao

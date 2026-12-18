@@ -62,3 +62,14 @@ Obrigatório permitir preencher formulários pelo controle, mesmo sem teclado f�
 ## 6. Validação
 
 Testes unitários do dispatcher, remapeamento e repetição; teste emulação de comandos no E2E, mais teste manual com o G5 Pro conectado (USB/Bluetooth conforme disponível), Windows e notebook Linux/celular se suportado. Verificar fluxo completo sem mouse: navegar mapa, selecionar pin, criar missão com teclado virtual, escolher categoria e data, checklist, calendário, remapear tecla/botão e retornar a padrão. Não afirmar suporte físico até testado. Registrar limitações específicas do navegador.
+
+
+## Implementação da Fase 9 — 18/12/2026
+
+- Gerenciador, catálogo, foco e leitura em `src/funcionalidades/controles`. Dois contextos (menu e mapa), ambos remapeáveis. Gamepad API standard para índices Xbox; se não standard, UI exibe índices brutos e avisa que o padrão pode não corresponder. Hardware não validado nesta sessão.
+- Menus: A confirma/abre editor, B fecha modal ou volta, X/Y contextuais, LB/RB abas, LT/RT rolagem, View/F alterna foco. Foco espacial com fallback DOM e foco limitado ao diálogo aberto. Mapa: A seleciona ponto/marcador na mira, X abre ações contextuais, Y usa GPS disponível ou Casa, analógicos e gatilhos movimentam câmera. Teclado: setas, Tab/Shift+Tab, Enter/Esc, Q/E e F/M/F2, WASD/IJKL/+/- no mapa. Digitação física preservada. Ctrl/Alt/Meta não são capturados.
+- Zona morta fixa 0,23, limiar de botão 0,55; direção discreta por analógico exige inclinação maior; atraso 360 ms, repetição 110 ms; movimento contínuo proporcional com intervalo limitado. Neutralidade exigida após conectar, mudar captura ou retomar. Não há vibração ou registro de entradas.
+- Mapeamentos locais por dispositivo: `waypoint:controles:v1`, independente de envelope e de Firebase. Entradas principais e alternativas, remapeamento por captura, troca de conflitos quando preserva acesso obrigatório, restaurar padrões confirmado. Controle não padrão pode exigir remapeamento inicial usando mouse/teclado.
+- Editor virtual de texto, senha mascarada, data em AAAA-MM-DD e seleções personalizadas; rascunho só aplicado ao confirmar. Escolher arquivo depende da janela nativa do sistema, não comandável via Gamepad API web. Sem dependência nova.
+- QA físico do Machenike G5 Pro e navegadores alvo pendente. A Fase 8 (offline) permanece pendente, não confundida com correções de controles.
+- Referências: https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API e https://developer.mozilla.org/en-US/docs/Web/API/Gamepad/mapping.

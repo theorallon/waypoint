@@ -1,11 +1,11 @@
 # Checkpoint de desenvolvimento — WAYPOINT
 
 **Última atualização:** 18/12/2026  
-**Estado:** Fases 1–7 aprovadas pelo proprietário, incluindo mapa real e marcador Casa após correção; Fase 8 implementada, aguardando validação real de rotas e regiões. Dados de domínio locais; cartografia online com provedor gratuito.  
+**Estado:** Fases 1–7 aprovadas pelo proprietário, incluindo mapa real e marcador Casa após correção; Fase 8 implementada com offline relatado como aparentemente não funcional; proprietário autorizou adiar correção. Fase 9 implementada, aguardando QA do G5 Pro físico. Dados de domínio locais; cartografia online com provedor gratuito.  
 **Etapa conceitual:** concluída.  
 **Planejamento técnico:** concluído como especificação, validações pendentes.  
 **Prototipagem visual:** rascunho demonstrativo aprovado na paleta revisada, design documentado; não conectado a serviços reais.  
-**Fase atual de desenvolvimento:** Fase 8 (implementação entregue, validação real pendente). PWA offline pendente.
+**Fase atual de desenvolvimento:** Fase 9 (implementação entregue, validação física pendente). Fase 8 offline em aberto; PWA offline pendente.
 
 ## Entregue até agora
 
@@ -119,10 +119,20 @@
 - Protocolo e estilo offline próprio sem dependências externas de sprites/fontes; nomes de vias não implementados no estilo offline inicial. Marcadores pessoais permanecem. Modo offline manual explícito, memória por dispositivo, sem fallback remoto oculto. Sem migração/alteração de domínio.
 - QA automatizado: 105 testes/21 arquivos, tipagem, lint, formatação e build aprovados. Cobre geometria, link, limite de frequência, consentimento, fonte permitida, Range, validação de regiões e OPFS simulada, manifesto e cancelamento. Testar fonte real, geometria renderizada e armazenamento OPFS físico no PC/celular. O binário Chromium local não está disponível; não afirmar que download e rota já foram validados no serviço real. Abertura offline sem servidor de desenvolvimento depende da Fase 11.
 
+## Fase 9 — controles, teclado e editores virtuais (18/12/2026)
+
+- Proprietário informou que o mapa offline aparentemente ainda não funcionou, mas autorizou seguir com a Fase 9 e retornar à pendência depois. Não considerar Fase 8 concluída ou apagar requisito offline. Retomar diagnóstico de fonte, armazenamento e reabertura antes da entrega 1.0.
+- Gerenciador centralizado de entrada: Gamepad API standard e índices físicos brutos para diagnóstico; leitura do primeiro controle; pausa em aba oculta/sem foco, reconexão aguardando neutralidade, zona morta 0,23, gatilho 0,55, repetição 360/110 ms para navegação e movimento proporcional. Sem vibração, sem dependências novas.
+- Comandos por contexto menu/mapa; foco espacial e fallback sequencial, modal ativo restringe foco, voltar respeita bloqueio; mouse/toque/teclado continuam funcionais. Indicadores de última entrada e comandos conforme mapeamento. View/F alterna mira/cartografia e painel; movimento, rotação, inclinação, zoom e seleção com MapLibre; Y centraliza GPS ou Casa.
+- Remapeamento principal e alternativo de botão, eixo e tecla, por contexto; captura com neutralidade para evitar o botão que abriu a janela; conflitos tratados por troca sem remover acesso obrigatório; restauração confirmada. JSON separado `waypoint:controles:v1` no LocalStorage por dispositivo; nenhuma migração do envelope, nem sync de preferências nesta versão.
+- Teclado virtual com edição de rascunho, cursor, apagar, limpar, caixa alta/baixa, símbolos e acentos PT-BR, aplicação/cancelamento; seleção de categorias/opções e datas próprias. Senha mascarada, sem histórico. Seletor de arquivos do sistema requer entrada nativa.
+- Validação automatizada: 122 testes em 24 arquivos, tipagem, lint, Prettier e build aprovados (aviso não bloqueante de bundles grandes). Cobertura de remapeamento, repetição, zona morta, foco, editor virtual, fluxo simulado com Gamepad API, cartografia simulada e regressão de todos os módulos anteriores. Hardware G5 Pro real, layout USB/Bluetooth, WebGL e mobile não testados neste ambiente; Chromium executável ausente. Sem afirmar navegação física validada.
+
 ## Próxima entrega exata
 
-1. Testar online e offline conforme README, usando local fictício ou público; confirmar cartografia, download, armazenamento e rotas na mesma origem usada antes. Se falhar, corrigir integração antes de avançar. Não usar dados pessoais para QA.
-2. Após aceitação da implementação e registro de pendências PWA: Fase 9 — controles, remapeamento e teclado virtual. Testar G5 Pro real. Reabertura offline completa na Fase 11.
+1. Validar Fase 9 com o Machenike G5 Pro e teclado conforme README. Verificar todos os fluxos, layout reconhecido, remapeamento e edição virtual. Corrigir pendências relatadas.
+2. Após aceitação do proprietário, Fase 10 — Firebase Authentication e sincronização, regras privadas, conflitos e custo zero (Spark). Não criar cobrança ou publicar dados sem autorização.
+3. Mapas offline da Fase 8 seguem abertos; retomar antes da versão 1.0, combinando validação regional e PWA (Fase 11).
 
 ## Checklist de fases
 
@@ -134,8 +144,8 @@
 - [x] Fase 5 — locais e categorias (aprovada pelo proprietário)
 - [x] Fase 6 — recorrências e calendário (aprovada pelo proprietário)
 - [x] Fase 7 — mapa e GPS (mapa e localização aprovados pelo proprietário)
-- [ ] Fase 8 — rotas e mapas offline (implementação aguardando QA real)
-- [ ] Fase 9 — controles
+- [ ] Fase 8 — rotas e mapas offline (offline aparentemente não funcionou; correção adiada a pedido do proprietário)
+- [ ] Fase 9 — controles (implementação aguardando G5 Pro real)
 - [ ] Fase 10 — Firebase e sync
 - [ ] Fase 11 — PWA e gestão de dados
 - [ ] Fase 12 — QA final e implantação
@@ -158,7 +168,6 @@
 
 ### Handoff da última sessão
 
-- Última tarefa: Fase 8. Fases 1–7 aprovadas. Envelope e namespace local preservados.
-- Arquivos: `src/funcionalidades/mapa/{rotas,PainelRota,offline,estiloOffline,GerenciarRegioes,provedor}.ts(x)`, Mapa, Ajustes. PMTiles adicionada.
-- Provedor online VersaTiles; roteamento FOSSGIS; extração regional Protomaps. Sem chave, conta ou cobrança. OPFS local, nenhum IndexedDB/SQL.
-- Próxima tarefa: validar Fase 8 com proprietário e então Fase 9 conforme roadmap; PWA offline completa e implantação permanecem pendentes.
+- Última tarefa: Fase 9. Fases 1–7 aprovadas; Fase 8 offline aberta, avanço autorizado pelo proprietário.
+- Arquivos: `src/funcionalidades/controles/`, integração no Aplicativo, Ajustes, MapaCartografico, detalhes/formulários. Preferências por navegador; nenhuma alteração de domínio.
+- Próxima tarefa: validação física e Fase 10 após aprovação; corrigir mapas offline e validar PWA antes da versão 1.0.

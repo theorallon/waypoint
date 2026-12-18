@@ -145,7 +145,7 @@ export function Mapa() {
         )}
       </Suspense>
       <div className={estilos.sobreposto}>
-        <div className={estilos.lateral}>
+        <div className={estilos.lateral} data-painel-mapa="">
           <PainelMissoes
             key={local?.id ?? categoriaPOI?.id ?? 'geral'}
             sobreMapa
@@ -243,12 +243,17 @@ export function Mapa() {
                       <Botao disabled={bloqueado} onClick={() => setEditor('local')}>
                         Cadastrar este local
                       </Botao>
-                      <Botao disabled={bloqueado} onClick={() => setEditor('missao')}>
+                      <Botao
+                        disabled={bloqueado}
+                        data-comando-adicional=""
+                        onClick={() => setEditor('missao')}
+                      >
                         Nova missão neste ponto
                       </Botao>
                     </>
                   )}
                   <Botao
+                    data-foco-acoes-mapa=""
                     selecionado={abrirRota}
                     onClick={() => {
                       setAbrirRota((v) => !v);
@@ -269,6 +274,7 @@ export function Mapa() {
                   )}
                   <Botao
                     variante="discreto"
+                    data-comando-voltar=""
                     onClick={() => {
                       setRota(undefined);
                       setAbrirRota(false);

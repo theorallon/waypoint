@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ProvedorGPS } from '../../estado/GPS';
 import MapaCartografico from './MapaCartografico';
+import { EVENTO_MAPA } from '../controles/comandos';
 
 const simulado = vi.hoisted(() => {
   const ouvintes = new Map<string, () => void>();
@@ -14,6 +15,14 @@ const simulado = vi.hoisted(() => {
     isStyleLoaded: vi.fn(() => true),
     areTilesLoaded: vi.fn(() => true),
     remove: vi.fn(),
+    panBy: vi.fn(),
+    jumpTo: vi.fn(),
+    getBearing: vi.fn(() => 0),
+    getPitch: vi.fn(() => 0),
+    getZoom: vi.fn(() => 14),
+    getCenter: vi.fn(() => ({ wrap: () => ({ lat: 0.1, lng: 0.2 }) })),
+    project: vi.fn(() => ({ x: 400, y: 250 })),
+    queryRenderedFeatures: vi.fn(() => []),
   };
   return { mapa, ouvintes };
 });
@@ -88,4 +97,37 @@ test('erro da cartografia permanece visível após idle, sem falsa confirmação
   expect(within(aviso).getByText(/Não foi possível carregar parte do mapa/)).toBeDefined();
   expect(within(aviso).getByRole('button', { name: 'Tentar novamente' })).toBeDefined();
   expect(screen.getByText('1', { selector: 'dd' })).toBeDefined();
+});
+
+test('motor cartográfico recebe pan, rotação, zoom e seleção pelo gerenciador', () => {
+  const escolher = vi.fn();
+  const r = render(
+    <ProvedorGPS>
+      <MapaCartografico locais={[]} aoPonto={escolher} aoLocal={() => {}} />
+    </ProvedorGPS>,
+  );
+  act(() => simulado.ouvintes.get('load')?.());
+  expect(screen.getByLabelText('Mapa geográfico').getAttribute('tabindex')).toBe('0');
+  const comando = (comando: string) =>
+    act(() => {
+      document.dispatchEvent(
+        new CustomEvent(EVENTO_MAPA, { detail: { comando, intensidade: 1, passo: 16 } }),
+      );
+    });
+  comando('moverDireita');
+  expect(simulado.mapa.panBy).toHaveBeenCalled();
+  comando('girarDireita');
+  expect(simulado.mapa.jumpTo).toHaveBeenCalledWith(
+    expect.objectContaining({ bearing: expect.any(Number) }),
+  );
+  comando('zoomMais');
+  expect(simulado.mapa.jumpTo).toHaveBeenCalledWith(
+    expect.objectContaining({ zoom: expect.any(Number) }),
+  );
+  comando('confirmar');
+  expect(escolher).toHaveBeenCalledWith({ latitude: 0.1, longitude: 0.2 });
+  r.unmount();
+  const antes = simulado.mapa.panBy.mock.calls.length;
+  comando('moverDireita');
+  expect(simulado.mapa.panBy.mock.calls.length).toBe(antes);
 });

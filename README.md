@@ -2,7 +2,7 @@
 
 Aplicativo pessoal de organização da rotina por missões georreferenciadas. Especificação inicial 1.0 — 17/12/2026.
 
-O projeto possui fundação, interface, núcleo local e **missões, locais, categorias, recorrências, calendário mensal, mapa real online, GPS opcional, rotas e regiões offline (Fase 8, em validação)**. Dados em JSON no LocalStorage; cartografia baixada em OPFS. Controle completo, sincronização, backup e PWA instalável ainda pendentes. Estado detalhado em [PROGRESSO.md](docs/PROGRESSO.md).
+O projeto possui fundação, interface, núcleo local e **missões, locais, categorias, recorrências, calendário mensal, mapa real online, GPS opcional, rotas, regiões offline (pendência Fase 8) e controles/teclado virtual (Fase 9, em validação física)**. Dados em JSON no LocalStorage; cartografia regional em OPFS. Sincronização, backup e PWA instalável ainda pendentes. Estado detalhado em [PROGRESSO.md](docs/PROGRESSO.md).
 
 ## Como rodar
 
@@ -77,6 +77,19 @@ Fontes: [VersaTiles — termos](https://versatiles.org/terms/), [Protomaps — r
 Use dados fictícios para QA; antes de usar dados importantes, considere que backup manual, sincronização e proteção de sessão ainda não existem. A gravação depende de Web Locks em contexto seguro (localhost e HTTPS); a reabertura totalmente offline do app depende da Fase 11.
 
 Plano das provas de conceito: [FASE0_SPIKES.md](docs/FASE0_SPIKES.md). Não envie dados reais, senhas ou tokens ao repositório.
+
+### Testar Fase 9 — controle, remapeamento e teclado virtual
+
+**A Fase 8 offline não foi aprovada:** o proprietário informou que aparentemente ainda não funcionou e solicitou avançar. O download/cartografia offline permanece uma pendência explícita a retomar antes da versão 1.0, inclusive junto à Fase 11. Nenhum ajuste da Fase 9 promete resolvê-la.
+
+1. Conecte o Machenike G5 Pro ao PC, abra o WAYPOINT em localhost, clique na página, pressione um botão e solte. Em **Ajustes > Controles**, confira se o controle aparece, o número de botões/eixos e a entrada física. O layout padrão é o Xbox/standard da Gamepad API; se o navegador informar layout não padrão, confira os índices e remapeie com o mouse/teclado. Não é necessário instalar bibliotecas de controle.
+2. **View** alterna entre o mapa (mira central) e o painel. Com o mapa em foco, analógico esquerdo move; direito gira/inclina; LT/RT afasta/aproxima; A seleciona o marcador próximo da mira ou o ponto central; X seleciona e leva o foco às ações; Y centraliza (GPS ativo ou Casa, quando disponível); B volta/fecha.
+3. Em menus, direcional ou analógico esquerdo move foco, A confirma, B volta, X edita quando há ação contextual, Y cria registro quando disponível, LB/RB troca abas, LT/RT rola listas, Menu abre Ajustes. Não manter A acionado para testar repetição de comandos de navegação: A deve disparar apenas uma vez por pressão.
+4. Crie uma missão pelo controle. Ao focar um campo e pressionar A, o teclado virtual aparece; navegue entre letras, acentos, símbolos, cursor, apagar, limpar e Aplicar valor. O texto só é aplicado ao confirmar. Categorias e demais seleções abrem lista própria; datas usam AAAA-MM-DD (com atalho Hoje). Caixas de seleção acionam A. B cancela o modal preservando valor original.
+5. **Ajustes > Controles > Configurar controle e teclado**: escolha Menus/Formulários ou Mapa. Cada comando possui entrada principal e alternativa (se disponível). Clique na entrada, solte botões, pressione tecla/botão ou incline eixo, confira a proposta e aplique. Se houver conflito, troca apenas quando mantiver comandos acessíveis. Restaure padrões com confirmação. Preferências são por navegador, em JSON separado; não alteram missões nem são enviadas à nuvem.
+6. Teclado físico: Enter, Esc, setas, Tab/Shift+Tab; Q/E abas; F alterna foco; M ajustes; F2 abre editor virtual no campo focado. Mapa: WASD movimento, IJKL inclinação/rotação, +/− zoom, X ações, Y centralização. Digitação física mantém teclas nativas; modificadores Ctrl/Alt/Meta do navegador não são capturados. Os atalhos são remapeáveis.
+7. Desconecte o controle ou mude de janela; o aplicativo deve continuar acessível pelo teclado e mouse. Teste USB/Bluetooth e o modo que o navegador reconhece no hardware. A captura com controle não automatiza diálogos do sistema operacional, como seleção de arquivo; para esses casos use teclado/mouse/toque. O restante dos formulários tem editores próprios.
+8. Esta entrega foi testada com entradas e motor simulados; o G5 Pro físico, o mapa WebGL real e o navegador do celular ainda exigem validação do proprietário.
 
 ### Se o mapa ficar em branco (correção da Fase 7)
 

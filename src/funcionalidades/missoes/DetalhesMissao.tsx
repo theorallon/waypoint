@@ -212,13 +212,13 @@ export function DetalhesMissao({
           </p>
         )}
         <div className={estilos.acoes}>
-          <Botao disabled={bloqueado} onClick={aoEditar}>
+          <Botao data-comando-secundario="" disabled={bloqueado} onClick={aoEditar}>
             <Icone de={Edit} /> {regra ? 'Editar série' : 'Editar'}
           </Botao>
           <Botao variante="discreto" disabled={bloqueado} onClick={() => setConfirmar(true)}>
             <Icone de={Trash2} /> {regra ? 'Excluir série' : 'Excluir'}
           </Botao>
-          <Botao variante="discreto" onClick={aoFechar}>
+          <Botao data-comando-voltar="" variante="discreto" onClick={aoFechar}>
             <Icone de={X} /> Fechar detalhes
           </Botao>
         </div>

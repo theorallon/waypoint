@@ -41,3 +41,12 @@ select {
     scroll-behavior: auto !important;
   }
 }
+
+/* Foco do controle não depende da heurística focus-visible do navegador. */
+:root[data-entrada-waypoint='controle'] :focus {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+:root[data-entrada-waypoint='controle'] [data-foco-mapa]:focus {
+  outline-offset: -4px;
+}

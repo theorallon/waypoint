@@ -10,6 +10,8 @@ import type { Repositorio } from '../nucleo/dados/repositorio';
 import { Botao } from '../componentes/Botao/Botao';
 import estilos from './Aplicativo.module.css';
 import { ProvedorGPS, rotuloGPS, useGPS } from '../estado/GPS';
+import { ProvedorControles } from '../funcionalidades/controles/ProvedorControles';
+import { IndicadoresComandos } from '../funcionalidades/controles/AjustesControles';
 
 const ABAS = [
   { rota: '/', nome: 'Mapa', icone: Map, tela: <Mapa /> },
@@ -23,7 +25,9 @@ export function Aplicativo({ repositorio }: { repositorio?: Repositorio }) {
   return (
     <DadosAplicacao repositorio={repositorio}>
       <ProvedorGPS>
-        <Estrutura />
+        <ProvedorControles>
+          <Estrutura />
+        </ProvedorControles>
       </ProvedorGPS>
     </DadosAplicacao>
   );
@@ -72,7 +76,7 @@ function Estrutura() {
         </Routes>
       </main>
       <footer className={estilos.comandos}>
-        Tab: navegar · Enter: selecionar · Esc: fechar janela
+        <IndicadoresComandos />
       </footer>
     </div>
   );

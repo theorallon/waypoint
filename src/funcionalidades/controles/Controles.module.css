@@ -1,0 +1,98 @@
+.opcoes,
+.teclado,
+.pilha,
+.config {
+  display: grid;
+  gap: 0.65rem;
+}
+.acoes {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.rascunho {
+  min-height: 3.2rem;
+  max-height: 8rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  border: 1px solid var(--borda-campo);
+  background: var(--fundo);
+  border-radius: var(--raio);
+  padding: 0.65rem;
+  font-size: 1.1rem;
+}
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--destaque);
+  vertical-align: middle;
+}
+.linhas {
+  display: grid;
+  gap: 0.3rem;
+}
+.linha {
+  display: flex;
+  gap: 0.25rem;
+  justify-content: center;
+}
+.linha button {
+  flex: 1;
+  min-width: 0;
+  max-width: 3.4rem;
+  padding: 0.35rem 0.1rem;
+}
+.teclado p {
+  font-size: 0.85rem;
+  margin: 0;
+}
+.comando {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: start;
+  border-bottom: 1px solid var(--borda);
+  padding: 0.5rem 0;
+}
+.comando small {
+  display: block;
+}
+.coluna {
+  display: grid;
+  gap: 0.25rem;
+}
+.coluna button {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  padding: 0.45rem 0.25rem;
+}
+.status {
+  color: var(--texto-secundario);
+  font-size: 0.85rem;
+}
+.diagnostico {
+  padding: 0.6rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  align-items: center;
+}
+.atalhos kbd {
+  display: inline-block;
+  padding: 0.12rem 0.36rem;
+  border: 1px solid var(--borda-campo);
+  border-radius: 0.35rem;
+  background: var(--superficie-elevada);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+}

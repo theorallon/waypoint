@@ -9,6 +9,7 @@ import { PainelPersistencia } from './persistencia/PainelPersistencia';
 import { HistoricoLixeira } from './missoes/HistoricoLixeira';
 import estilos from './Telas.module.css';
 import { rotuloGPS, useGPS } from '../estado/GPS';
+import { AjustesControles } from './controles/AjustesControles';
 
 export { TelaLocais as Locais } from './locais/TelaLocais';
 
@@ -44,6 +45,8 @@ export function Ajustes() {
                 </Botao>
                 {gps.mensagem && <p role="status">{gps.mensagem}</p>}
               </>
+            ) : c === 'Controles' ? (
+              <AjustesControles />
             ) : c === 'Mapas offline' ? (
               <>
                 <p>

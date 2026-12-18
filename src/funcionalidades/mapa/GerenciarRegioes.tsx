@@ -219,7 +219,8 @@ export function GerenciarRegioes({
               ser inferida pelas requisições.
             </label>
             <label>
-              Ou importe um arquivo regional Protomaps (.pmtiles) já baixado{' '}
+              Ou importe um arquivo regional Protomaps (.pmtiles) já baixado (o seletor de arquivos
+              do sistema requer teclado, mouse ou toque){' '}
               <input
                 type="file"
                 accept=".pmtiles"

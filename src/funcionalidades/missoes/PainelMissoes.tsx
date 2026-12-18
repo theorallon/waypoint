@@ -156,6 +156,7 @@ export function PainelMissoes({
             {!contextoLocal?.arquivadoEm && (
               <Botao
                 ref={nova}
+                data-comando-adicional=""
                 variante="primario"
                 disabled={ocupado || !!falha}
                 onClick={() => {

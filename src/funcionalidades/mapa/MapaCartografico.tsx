@@ -36,6 +36,7 @@ import {
 import { categoriaPOI, type Marcador, type PontoCartografico } from './seletores';
 import { buscarEndereco, provedor } from './provedor';
 import estilos from '../Mapa.module.css';
+import { EVENTO_MAPA, type EventoComando } from '../controles/comandos';
 import type { Rota } from './rotas';
 import type { Regiao } from './offline';
 import { estiloOffline, instalarProtocoloOffline } from './estiloOffline';
@@ -157,10 +158,10 @@ export default function MapaCartografico({
   const [buscando, setBuscando] = useState(false);
   const pedido = useRef<AbortController | null>(null);
   const seguir = useRef(true);
-  const estado = useRef({ gps, casa, aoPonto });
+  const estado = useRef({ gps, casa, aoPonto, aoLocal, locais });
   useEffect(() => {
-    estado.current = { gps, casa, aoPonto };
-  }, [gps, casa, aoPonto]);
+    estado.current = { gps, casa, aoPonto, aoLocal, locais };
+  }, [gps, casa, aoPonto, aoLocal, locais]);
   useEffect(() => {
     let m: MapaGL | undefined;
     let limparProtocolo: (() => void) | undefined;
@@ -193,6 +194,7 @@ export default function MapaCartografico({
         bearing: inicial.rotacao,
         minZoom: 1,
         maxZoom: 20,
+        keyboard: false,
         maxPitch: 60,
         renderWorldCopies: false,
         attributionControl: false,
@@ -405,6 +407,98 @@ export default function MapaCartografico({
       mapa.jumpTo({ center: lngLat(gps.posicao), zoom: Math.max(15, mapa.getZoom()) });
     if (!gps.solicitado) gps.alternar();
   }
+  useEffect(() => {
+    if (!mapa) return;
+    const motor = mapa;
+    let salvar = 0;
+    let focarPainel = 0;
+    const salvarPreferencia = () => {
+      if (regiao || estado.current.gps.solicitado) return;
+      const c = motor.getCenter().wrap();
+      salvarCamera({
+        latitude: c.lat,
+        longitude: c.lng,
+        zoom: motor.getZoom(),
+        inclinacao: motor.getPitch(),
+        rotacao: motor.getBearing(),
+      });
+    };
+    function receber(evt: Event) {
+      const { comando, intensidade, passo } = (evt as CustomEvent<EventoComando>).detail;
+      const fator =
+        (Math.max(0, Math.min(1, intensidade)) * Math.max(0, Math.min(50, passo))) / 1000;
+      if (comando === 'adicional') {
+        seguir.current = true;
+        const g = estado.current.gps;
+        if (g.posicao)
+          motor.jumpTo({ center: lngLat(g.posicao), zoom: Math.max(15, motor.getZoom()) });
+        else if (estado.current.casa)
+          motor.jumpTo({
+            center: lngLat(estado.current.casa),
+            zoom: Math.max(14, motor.getZoom()),
+          });
+        else if (!g.solicitado) g.alternar();
+        return;
+      }
+      if (comando === 'confirmar' || comando === 'secundario') {
+        const c = motor.getCenter().wrap();
+        const central = motor.project(c);
+        let perto: Marcador | undefined,
+          menor = 44;
+        for (const l of estado.current.locais) {
+          const p = motor.project(lngLat(l.coordenadas));
+          const distancia = Math.hypot(p.x - central.x, p.y - central.y);
+          if (distancia < menor) {
+            menor = distancia;
+            perto = l;
+          }
+        }
+        if (perto) estado.current.aoLocal(perto.id);
+        else {
+          const poi = motor.queryRenderedFeatures(central).map(pontoPOI).find(Boolean);
+          const p = coordenadasValidas(c.lat, c.lng);
+          if (p) estado.current.aoPonto(poi ?? p);
+        }
+        if (comando === 'secundario') {
+          cancelAnimationFrame(focarPainel);
+          focarPainel = requestAnimationFrame(() => {
+            const a =
+              document.querySelector<HTMLElement>('[data-foco-acoes-mapa]') ??
+              document.querySelector<HTMLElement>('[data-painel-mapa] button:not(:disabled)');
+            a?.focus({ preventScroll: true });
+            a?.scrollIntoView?.({ block: 'nearest' });
+          });
+        }
+        return;
+      }
+      seguir.current = false;
+      const px = 520 * fator,
+        angulo = 90 * fator;
+      if (comando === 'moverCima') motor.panBy([0, -px], { duration: 0 });
+      else if (comando === 'moverBaixo') motor.panBy([0, px], { duration: 0 });
+      else if (comando === 'moverEsquerda') motor.panBy([-px, 0], { duration: 0 });
+      else if (comando === 'moverDireita') motor.panBy([px, 0], { duration: 0 });
+      else if (comando === 'girarEsquerda') motor.jumpTo({ bearing: motor.getBearing() - angulo });
+      else if (comando === 'girarDireita') motor.jumpTo({ bearing: motor.getBearing() + angulo });
+      else if (comando === 'inclinarCima')
+        motor.jumpTo({ pitch: Math.min(60, motor.getPitch() + angulo) });
+      else if (comando === 'inclinarBaixo')
+        motor.jumpTo({ pitch: Math.max(0, motor.getPitch() - angulo) });
+      else if (comando === 'zoomMais')
+        motor.jumpTo({ zoom: Math.min(20, motor.getZoom() + 2.5 * fator) });
+      else if (comando === 'zoomMenos')
+        motor.jumpTo({ zoom: Math.max(1, motor.getZoom() - 2.5 * fator) });
+      else return;
+      window.clearTimeout(salvar);
+      salvar = window.setTimeout(salvarPreferencia, 350);
+    }
+    document.addEventListener(EVENTO_MAPA, receber);
+    return () => {
+      document.removeEventListener(EVENTO_MAPA, receber);
+      window.clearTimeout(salvar);
+      cancelAnimationFrame(focarPainel);
+    };
+  }, [mapa, regiao]);
   async function buscar() {
     const termo = consulta.trim();
     if (!termo || !mapa) return;
@@ -443,7 +537,22 @@ export default function MapaCartografico({
   return (
     <>
       <div className={estilos.areaMapa}>
-        <div ref={elemento} className={estilos.mapa} aria-label="Mapa geográfico" />
+        <div
+          ref={elemento}
+          className={estilos.mapa}
+          aria-label="Mapa geográfico"
+          tabIndex={mapa ? 0 : -1}
+          data-foco-mapa={mapa ? '' : undefined}
+          onPointerDown={(e) => {
+            if (!(e.target instanceof Element) || !e.target.closest('button,a,summary'))
+              elemento.current?.focus({ preventScroll: true });
+          }}
+        />
+        {mapa && (
+          <span className={estilos.miraControle} aria-hidden="true">
+            <Icone de={Crosshair} />
+          </span>
+        )}
       </div>
       {(!mapa || falha) && (
         <div className={estilos.aviso} role="status">
