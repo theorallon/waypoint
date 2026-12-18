@@ -1,11 +1,11 @@
 # Checkpoint de desenvolvimento — WAYPOINT
 
 **Última atualização:** 18/12/2026  
-**Estado:** Fases 1–6 aprovadas pelo proprietário; Fase 7: localização e cadastro confirmados pelo proprietário; correção de renderização entregue, aguardando QA do mapa real. Dados de domínio locais; cartografia online com provedor gratuito.  
+**Estado:** Fases 1–7 aprovadas pelo proprietário, incluindo mapa real e marcador Casa após correção; Fase 8 implementada, aguardando validação real de rotas e regiões. Dados de domínio locais; cartografia online com provedor gratuito.  
 **Etapa conceitual:** concluída.  
 **Planejamento técnico:** concluído como especificação, validações pendentes.  
 **Prototipagem visual:** rascunho demonstrativo aprovado na paleta revisada, design documentado; não conectado a serviços reais.  
-**Fase atual de desenvolvimento:** Fase 7 (implementação entregue, aguardando validação física e online). Spike 1 validado parcialmente; PWA offline pendente.
+**Fase atual de desenvolvimento:** Fase 8 (implementação entregue, validação real pendente). PWA offline pendente.
 
 ## Entregue até agora
 
@@ -110,10 +110,19 @@
 - Ajuste automático de tamanho via ResizeObserver e requestAnimationFrame, reajuste manual e diagnóstico sem coordenadas/chaves (área, canvas, estilo, tiles, erros). Erro de carregamento não é apagado somente pelo evento idle. Limite de espera inicial e mensagem de contexto gráfico interrompido. Corrigida distribuição vertical excessiva dos painéis.
 - Testes adicionais com motor simulado: continuidade da área, reajuste após mudança de tamanho, liberação de recursos e erro que permanece visível. Validação do mapa real depende do teste do proprietário. Não avançar para Fase 8 ainda. Sem alteração de schema, dados locais, dependências ou serviços.
 
+## Fase 8 — rotas e regiões offline (18/12/2026)
+
+- Proprietário confirmou que a correção da Fase 7 resolveu o mapa real e o marcador Casa. Autorizou Fase 8.
+- Revisão dos termos: a integração pública OpenFreeMap passou a exigir maioridade; substituímos o provedor padrão por VersaTiles Colorful / geocodificador Photon público sem chave. MapTiler deixa de ser necessário e adaptador é retirado nesta versão; manter o motor MapLibre e envelope JSON.
+- Rota interna OSRM/FOSSGIS calculada somente após autorização explícita, origem cadastrada ou captura pontual, destino selecionado, modo a pé/bicicleta/carro passageiro, distância/duração e linha GeoJSON; abrir Google Maps externo. Não há rastreamento, armazenamento de rota, navegação guiada, trânsito em tempo real ou cálculo offline. Serviço público sem SLA; pode registrar consultas.
+- Região delimitada por centro selecionado, raio e zoom, com extração parcial de arquivo diário oficial Protomaps via PMTiles, ou importação de arquivo regional compatível. Limites: 1000 tiles, 50 MiB transferidos/armazenados por região, 8 regiões; escrita em OPFS e manifesto JSON somente após conclusão, cancelamento, quota e remoção. Nunca baixa tiles em massa do provedor online. Arquivos não entram no envelope de missões.
+- Protocolo e estilo offline próprio sem dependências externas de sprites/fontes; nomes de vias não implementados no estilo offline inicial. Marcadores pessoais permanecem. Modo offline manual explícito, memória por dispositivo, sem fallback remoto oculto. Sem migração/alteração de domínio.
+- QA automatizado: 105 testes/21 arquivos, tipagem, lint, formatação e build aprovados. Cobre geometria, link, limite de frequência, consentimento, fonte permitida, Range, validação de regiões e OPFS simulada, manifesto e cancelamento. Testar fonte real, geometria renderizada e armazenamento OPFS físico no PC/celular. O binário Chromium local não está disponível; não afirmar que download e rota já foram validados no serviço real. Abertura offline sem servidor de desenvolvimento depende da Fase 11.
+
 ## Próxima entrega exata
 
-1. Validar no Windows e celular conforme README: mapa real, zoom, seleção, marcadores, GPS, erro de permissão/rede, busca e persistência na mesma origem. Aprovar ou relatar pendências; fazer checkpoint Git local.
-2. Fase 8 — rotas e mapas offline: investigar fonte regional de arquivos permitidos e roteador interno gratuito antes de implementar. Não baixar tiles em massa de OpenFreeMap/MapTiler.
+1. Testar online e offline conforme README, usando local fictício ou público; confirmar cartografia, download, armazenamento e rotas na mesma origem usada antes. Se falhar, corrigir integração antes de avançar. Não usar dados pessoais para QA.
+2. Após aceitação da implementação e registro de pendências PWA: Fase 9 — controles, remapeamento e teclado virtual. Testar G5 Pro real. Reabertura offline completa na Fase 11.
 
 ## Checklist de fases
 
@@ -124,8 +133,8 @@
 - [x] Fase 4 — missões (aprovada pelo proprietário)
 - [x] Fase 5 — locais e categorias (aprovada pelo proprietário)
 - [x] Fase 6 — recorrências e calendário (aprovada pelo proprietário)
-- [ ] Fase 7 — mapa e GPS (implementada; aguarda QA real)
-- [ ] Fase 8 — rotas e mapas offline
+- [x] Fase 7 — mapa e GPS (mapa e localização aprovados pelo proprietário)
+- [ ] Fase 8 — rotas e mapas offline (implementação aguardando QA real)
 - [ ] Fase 9 — controles
 - [ ] Fase 10 — Firebase e sync
 - [ ] Fase 11 — PWA e gestão de dados
@@ -149,7 +158,7 @@
 
 ### Handoff da última sessão
 
-- Última tarefa: Fase 7. Fases 1–6 aprovadas. Envelope e namespace local preservados; chave da câmera é preferência separada.
-- Arquivos: `src/funcionalidades/mapa/`, `src/funcionalidades/Mapa.tsx`, formulários de missão/local, `src/estado/GPS.tsx`, Ajustes e cabeçalho.
-- Verificação: 93 testes e build aprovados. QA físico e acesso online ainda pendentes. Provedor online por padrão OpenFreeMap, opção MapTiler com configuração gratuita existente autorizada.
-- Próximo passo: Fase 8 conforme ROADMAP, após validação. Não prometer download gratuito antes de validar fonte, licença, tamanho, armazenamento e roteamento.
+- Última tarefa: Fase 8. Fases 1–7 aprovadas. Envelope e namespace local preservados.
+- Arquivos: `src/funcionalidades/mapa/{rotas,PainelRota,offline,estiloOffline,GerenciarRegioes,provedor}.ts(x)`, Mapa, Ajustes. PMTiles adicionada.
+- Provedor online VersaTiles; roteamento FOSSGIS; extração regional Protomaps. Sem chave, conta ou cobrança. OPFS local, nenhum IndexedDB/SQL.
+- Próxima tarefa: validar Fase 8 com proprietário e então Fase 9 conforme roadmap; PWA offline completa e implantação permanecem pendentes.

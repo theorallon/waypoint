@@ -1,6 +1,12 @@
 # Mapas, GPS, rotas e regiões offline
 
-## Direção aprovada
+## Implementação da Fase 8 (substitui propostas de provedor abaixo)
+
+VersaTiles/Photon é o provedor online atual, sem chave, sem conta, uso pessoal leve; não usar tiles online para downloads. A integração pública OpenFreeMap foi removida após revisão dos termos; MapTiler era a escolha inicial, porém não é necessário nesta entrega. O mapa continua MapLibre. Roteamento interno OSRM/FOSSGIS, somente mediante autorização; limite 1 pedido/s e sem rota offline. Documentação oficial: https://versatiles.org/terms/ e https://routing.openstreetmap.de/about.html.
+
+O download regional consulta somente arquivo diário oficial Protomaps (https://docs.protomaps.com/guide/getting-started), ou aceita arquivo regional importado. Leitura Range limitada; até 1000 tiles, 50 MiB por região, 8 regiões por dispositivo. OPFS com manifesto JSON; nenhuma modificação no armazenamento das missões. Estilo offline próprio sem glifos/sprites remotos, portanto sem nomes de vias; marcadores pessoais permanecem. Ativação manual e mapa limitado à área; PWA fechada offline em Fase 11. Testes automáticos simulados; validação online e OPFS físico necessária. Os itens abaixo são o planejamento original, não alegações de recursos testados.
+
+## Direção originalmente aprovada
 
 MapLibre GL JS renderiza mapa geográfico real; MapTiler Cloud é fornecedor online aprovado, disponível via chave pública gratuita autorizada. Fase 7 usa OpenFreeMap como alternativa reversível padrão sem chave; não há garantia de serviço ou direito de download em massa. Estilo 2D com opção de inclinação e rotação, marcadores personalizados com ícone/cor, painel de missões e detalhes. O mapa não é um desenho de cidade fictícia na aplicação final. O rascunho usava geometria ilustrativa apenas para composição de tela.
 

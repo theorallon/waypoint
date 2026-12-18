@@ -15,7 +15,7 @@ Uma única PWA local-first, arquitetura **modular simplificada por funcionalidad
 | Nuvem | Firebase Realtime Database, Firebase JS SDK |
 | Conta | Firebase Authentication, e-mail/senha |
 | Hospedagem | Firebase Hosting, plano Spark, subdomínio grátis |
-| Mapa | MapLibre GL JS, MapTiler Cloud (online) |
+| Mapa | MapLibre GL JS, VersaTiles/Photon (online; revisão Fase 8) |
 | Mapas offline | PMTiles + OPFS (candidato; precisa validação de fonte, licença, descarga e suporte) |
 | Rotas | fornecedor gratuito a avaliar, Google Maps externo |
 | Dispositivo | Geolocation API, Gamepad API, teclado/mouse/toque |
@@ -38,7 +38,7 @@ PC / notebook / celular (cada um com a mesma PWA instalada)
                        |
     Firebase Authentication + Realtime Database (HTTPS)
     
-    MapLibre -> cartografia online MapTiler / arquivo offline autorizado
+    MapLibre -> cartografia online VersaTiles / arquivo offline Protomaps autorizado
               -> rota calculada por adaptador remoto (quando disponível)
     GPS -> posição efêmera local
 ```
@@ -89,7 +89,7 @@ Criar as pastas na medida em que forem utilizadas. Dentro do módulo, usar compo
 - Firebase Realtime Database Web não garante persistência das operações pendentes depois que a página fecha. A fila JSON local e confirmação explícita de servidor são necessárias (ver referência oficial).
 - Auth precisa de sessão restaurável; avaliar configuração explícita de persistência compatível com LocalStorage, sem usar IndexedDB para os dados do app. Validar a abertura offline após sessão autorizada. Primeiro login exige conexão; autorização não é substituída pelo cache.
 - Service Worker deve preservar o app shell sem cache de dados privados indiscriminado; usar estratégias adequadas para arquivos estáticos e atualização de versão, testar páginas internas/reload em Hosting. HTTPS em produção; localhost em desenvolvimento. No celular, não assumir que IP HTTP da rede local é contexto seguro.
-- MapLibre é renderizador, não fonte de dados nem roteador. MapTiler não deve ser usado para baixar tiles em massa sem permissão; mapa offline separado, legal e sem armazenamento no Firebase. OPFS/PMTiles é proposta, não promessa.
+- MapLibre é renderizador, não fonte de dados nem roteador. MapTiler não deve ser usado para baixar tiles em massa sem permissão; mapa offline separado, legal e sem armazenamento no Firebase. Fase 8 usa PMTiles/OPFS; validação de navegador e fonte real pendente.
 - Dependências de mapas e roteamento precisam de medição de franquias e proteção de chave/token. Preferir endpoints/documentação compatíveis com cliente web e restrições de origem. Nunca expor segredo de servidor; se exigir proxy pago, buscar alternativa.
 - Estado do controle por polling enquanto necessário, camada de comandos e foco separadas. Validar Gamepad API em browsers e conexões reais.
 

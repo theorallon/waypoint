@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Botao } from '../componentes/Botao/Botao';
 import { LixeiraLocais } from './locais/LixeiraLocais';
 import { Modal } from '../componentes/Modal/Modal';
@@ -42,6 +43,14 @@ export function Ajustes() {
                   {gps.solicitado ? 'Desligar GPS' : 'Ativar GPS'}
                 </Botao>
                 {gps.mensagem && <p role="status">{gps.mensagem}</p>}
+              </>
+            ) : c === 'Mapas offline' ? (
+              <>
+                <p>
+                  Baixe, use e remova regiões no painel Mapas offline da tela Mapa. Os arquivos
+                  ficam somente neste dispositivo.
+                </p>
+                <Link to="/">Abrir mapa</Link>
               </>
             ) : (
               <Status texto="Ainda não disponível" />

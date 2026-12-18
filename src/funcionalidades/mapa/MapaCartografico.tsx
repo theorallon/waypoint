@@ -6,6 +6,7 @@ import {
   AttributionControl,
   setWorkerUrl,
   type MapGeoJSONFeature,
+  type GeoJSONSource,
 } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -35,6 +36,9 @@ import {
 import { categoriaPOI, type Marcador, type PontoCartografico } from './seletores';
 import { buscarEndereco, provedor } from './provedor';
 import estilos from '../Mapa.module.css';
+import type { Rota } from './rotas';
+import type { Regiao } from './offline';
+import { estiloOffline, instalarProtocoloOffline } from './estiloOffline';
 
 setWorkerUrl(workerUrl);
 const lngLat = (p: Coordenadas): [number, number] => [
@@ -73,7 +77,7 @@ function MarcadorHTML({
   );
 }
 function pontoPOI(f: MapGeoJSONFeature): PontoCartografico | undefined {
-  if (f.geometry.type !== 'Point' || !(f.sourceLayer === 'poi' || /\bpoi\b/i.test(f.layer.id)))
+  if (f.geometry.type !== 'Point' || !(/poi/i.test(f.sourceLayer ?? '') || /poi/i.test(f.layer.id)))
     return;
   const c = coordenadasValidas(f.geometry.coordinates[1], f.geometry.coordinates[0]);
   if (!c) return;
@@ -84,7 +88,11 @@ function pontoPOI(f: MapGeoJSONFeature): PontoCartografico | undefined {
       : typeof p.name === 'string'
         ? p.name
         : undefined;
-  return { ...c, nome, categoriaSugerida: categoriaPOI(p.class, p.subclass) };
+  return {
+    ...c,
+    nome,
+    categoriaSugerida: categoriaPOI(p.class ?? p.kind ?? p.category, p.subclass ?? p.subcategory),
+  };
 }
 function pesquisarVisiveis(mapa: MapaGL, consulta: string): PontoCartografico[] {
   const termo = consulta.toLocaleLowerCase('pt-BR');
@@ -117,6 +125,8 @@ function medirMapa(mapa: MapaGL, alvo: HTMLElement, erros: number): Diagnostico 
 }
 export default function MapaCartografico({
   locais,
+  regiao,
+  rota,
   casa,
   ponto,
   selecionado,
@@ -125,6 +135,8 @@ export default function MapaCartografico({
   aoLocal,
 }: {
   locais: Marcador[];
+  regiao?: Regiao;
+  rota?: Rota;
   casa?: Coordenadas;
   ponto?: PontoCartografico;
   selecionado?: string;
@@ -151,6 +163,7 @@ export default function MapaCartografico({
   }, [gps, casa, aoPonto]);
   useEffect(() => {
     let m: MapaGL | undefined;
+    let limparProtocolo: (() => void) | undefined;
     let manual = false;
     let vivo = true;
     let observador: ResizeObserver | undefined;
@@ -166,11 +179,16 @@ export default function MapaCartografico({
         ? { ...CAMERA_INICIAL, ...estado.current.casa, zoom: 14 }
         : CAMERA_INICIAL);
     try {
+      if (regiao) limparProtocolo = instalarProtocoloOffline(regiao);
+      const limites = regiao?.limites;
       m = new MapaGL({
         container: alvo,
-        style: provedor.estilo,
-        center: lngLat(inicial),
-        zoom: inicial.zoom,
+        style: regiao ? estiloOffline(regiao) : provedor.estilo,
+        center: limites
+          ? [(limites[0] + limites[2]) / 2, (limites[1] + limites[3]) / 2]
+          : lngLat(inicial),
+        zoom: regiao ? Math.min(regiao.zoom, 14) : inicial.zoom,
+        ...(limites ? { maxBounds: limites } : {}),
         pitch: inicial.inclinacao,
         bearing: inicial.rotacao,
         minZoom: 1,
@@ -181,7 +199,7 @@ export default function MapaCartografico({
       });
       const criado = m;
       mapaAtual.current = criado;
-      seguir.current = true;
+      seguir.current = !regiao;
       const medir = () => {
         if (vivo) setDiagnostico(medirMapa(criado, alvo, erros));
       };
@@ -211,20 +229,10 @@ export default function MapaCartografico({
       criado.addControl(
         new AttributionControl({
           compact: false,
-          customAttribution: provedor.nome === 'MapTiler' ? '© MapTiler' : 'OpenFreeMap',
+          customAttribution: regiao ? 'Protomaps · © OpenStreetMap contributors' : 'VersaTiles',
         }),
         'bottom-right',
       );
-      criado.on('style.load', () => {
-        // Personalização autoral leve; preserve vias, nomes, símbolos e créditos originais.
-        if (provedor.nome !== 'OpenFreeMap') return;
-        for (const camada of criado.getStyle().layers) {
-          if (camada.type === 'background')
-            criado.setPaintProperty(camada.id, 'background-color', '#dedee6');
-          if (camada.type === 'fill' && camada['source-layer'] === 'water')
-            criado.setPaintProperty(camada.id, 'fill-color', '#76b8ca');
-        }
-      });
       criado.on('load', () => {
         if (vivo) {
           window.clearTimeout(espera);
@@ -257,7 +265,7 @@ export default function MapaCartografico({
         }
       });
       criado.on('moveend', () => {
-        if (manual && !estado.current.gps.solicitado) {
+        if (manual && !regiao && !estado.current.gps.solicitado) {
           const c = criado.getCenter().wrap();
           salvarCamera({
             latitude: c.lat,
@@ -273,10 +281,7 @@ export default function MapaCartografico({
         const poi = criado.queryRenderedFeatures(e.point).map(pontoPOI).find(Boolean);
         const c = e.lngLat.wrap();
         const p = coordenadasValidas(c.lat, c.lng);
-        if (p)
-          estado.current.aoPonto(
-            provedor.chave ? { ...p, categoriaSugerida: poi?.categoriaSugerida } : (poi ?? p),
-          );
+        if (p) estado.current.aoPonto(poi ?? p);
       });
     } catch {
       // Não exibir o erro bruto: pode conter URL/chave do provedor.
@@ -291,13 +296,14 @@ export default function MapaCartografico({
       observador?.disconnect();
       mapaAtual.current = null;
       m?.remove();
+      limparProtocolo?.();
     };
-  }, [tentativa]);
+  }, [tentativa, regiao]);
   useEffect(() => () => pedido.current?.abort(), []);
   useEffect(() => {
-    if (mapa && gps.posicao && seguir.current)
+    if (mapa && !regiao && gps.posicao && seguir.current)
       mapa.jumpTo({ center: lngLat(gps.posicao), zoom: Math.max(mapa.getZoom(), 15) });
-  }, [mapa, gps.posicao]);
+  }, [mapa, gps.posicao, regiao]);
   useEffect(() => {
     if (!mapa || !foco?.pontos.length) return;
     seguir.current = false;
@@ -314,7 +320,7 @@ export default function MapaCartografico({
         { padding: 70, maxZoom: 15, duration: 0 },
       );
     }
-    if (!estado.current.gps.solicitado) {
+    if (!regiao && !estado.current.gps.solicitado) {
       const c = mapa.getCenter().wrap();
       salvarCamera({
         latitude: c.lat,
@@ -324,12 +330,65 @@ export default function MapaCartografico({
         rotacao: mapa.getBearing(),
       });
     }
-  }, [mapa, foco]);
+  }, [mapa, foco, regiao]);
+  useEffect(() => {
+    if (!mapa) return;
+    if (!rota) {
+      if (mapa.getSource?.('waypoint-rota')) {
+        mapa.removeLayer('waypoint-rota-linha');
+        mapa.removeLayer('waypoint-rota-contorno');
+        mapa.removeSource('waypoint-rota');
+      }
+      return;
+    }
+    const geo: import('geojson').Feature<import('geojson').LineString> = {
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'LineString', coordinates: rota.pontos },
+    };
+    const fonte = mapa.getSource('waypoint-rota') as GeoJSONSource | undefined;
+    if (fonte) fonte.setData(geo);
+    else {
+      mapa.addSource('waypoint-rota', { type: 'geojson', data: geo });
+      mapa.addLayer({
+        id: 'waypoint-rota-contorno',
+        source: 'waypoint-rota',
+        type: 'line',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#262038', 'line-width': 9 },
+      });
+      mapa.addLayer({
+        id: 'waypoint-rota-linha',
+        source: 'waypoint-rota',
+        type: 'line',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#f766c9', 'line-width': 6 },
+      });
+    }
+    seguir.current = false;
+    let oeste = 180,
+      leste = -180,
+      sul = 85,
+      norte = -85;
+    for (const [x, y] of rota.pontos) {
+      oeste = Math.min(oeste, x);
+      leste = Math.max(leste, x);
+      sul = Math.min(sul, y);
+      norte = Math.max(norte, y);
+    }
+    mapa.fitBounds(
+      [
+        [oeste, sul],
+        [leste, norte],
+      ],
+      { padding: 70, maxZoom: 16, duration: 0 },
+    );
+  }, [mapa, rota]);
   function mover(acao: (m: MapaGL) => void) {
     if (!mapa) return;
     seguir.current = false;
     acao(mapa);
-    if (!gps.solicitado) {
+    if (!regiao && !gps.solicitado) {
       const c = mapa.getCenter().wrap();
       salvarCamera({
         latitude: c.lat,
@@ -360,16 +419,19 @@ export default function MapaCartografico({
       .map((l) => ({ ...l.coordenadas, nome: l.nome }));
     try {
       const visiveis = pesquisarVisiveis(mapa, termo);
-      const remotos = provedor.chave ? await buscarEndereco(termo, control.signal) : [];
+      const remotos =
+        !regiao && navigator.onLine
+          ? await buscarEndereco(termo, control.signal).catch(() => {
+              if (!control.signal.aborted)
+                setMsgBusca('Busca remota indisponível; mostrando resultados locais.');
+              return [];
+            })
+          : [];
       if (control.signal.aborted) return;
       const r = [...locaisResultados, ...visiveis, ...remotos].slice(0, 12);
       setResultados(r);
       if (!r.length)
-        setMsgBusca(
-          provedor.chave
-            ? 'Nenhum resultado encontrado.'
-            : 'Nada nos locais cadastrados ou POIs visíveis. Aproxime a região ou use coordenadas/link.',
-        );
+        setMsgBusca('Nada nos locais cadastrados, POIs visíveis ou resultados disponíveis.');
     } catch {
       if (!control.signal.aborted)
         setMsgBusca('Busca indisponível. Selecione o ponto manualmente.');
@@ -383,16 +445,6 @@ export default function MapaCartografico({
       <div className={estilos.areaMapa}>
         <div ref={elemento} className={estilos.mapa} aria-label="Mapa geográfico" />
       </div>
-      {provedor.chave && (
-        <a
-          className={estilos.logoProvedor}
-          href="https://www.maptiler.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" />
-        </a>
-      )}
       {(!mapa || falha) && (
         <div className={estilos.aviso} role="status">
           {semWebGL ? 'Mapa indisponível: WebGL2 não suportado.' : falha || 'Carregando mapa real…'}
@@ -504,9 +556,9 @@ export default function MapaCartografico({
           </Botao>
         </form>
         <p>
-          {provedor.chave
-            ? 'A consulta explícita é enviada ao MapTiler; não envie endereços privados.'
-            : 'Busca nos locais cadastrados e POIs visíveis. Busca remota de endereços exige MapTiler configurado.'}
+          {regiao
+            ? 'Busca local: locais cadastrados e POIs visíveis.'
+            : 'A consulta explícita pode ser enviada ao geocodificador VersaTiles. Não envie endereços privados.'}
         </p>
         {msgBusca && <p role="status">{msgBusca}</p>}
         {resultados.map((p, i) => (
@@ -520,7 +572,7 @@ export default function MapaCartografico({
             {p.nome} — visualizar
           </Botao>
         ))}
-        {!provedor.chave && consulta.trim() && (
+        {!regiao && consulta.trim() && (
           <a
             href={
               'https://www.openstreetmap.org/search?query=' + encodeURIComponent(consulta.trim())
@@ -536,7 +588,7 @@ export default function MapaCartografico({
           <summary>Diagnóstico do mapa</summary>
           <dl>
             <dt>Provedor</dt>
-            <dd>{provedor.nome}</dd>
+            <dd>{regiao ? 'Protomaps offline' : provedor.nome}</dd>
             <dt>WebGL2 (API)</dt>
             <dd>{semWebGL ? 'Indisponível' : 'Disponível'}</dd>
             <dt>Área do mapa</dt>
@@ -566,6 +618,16 @@ export default function MapaCartografico({
           </Botao>
         </details>
       </details>
+      {regiao &&
+        gps.posicao &&
+        (gps.posicao.latitude < regiao.limites[1] ||
+          gps.posicao.latitude > regiao.limites[3] ||
+          gps.posicao.longitude < regiao.limites[0] ||
+          gps.posicao.longitude > regiao.limites[2]) && (
+          <p className={estilos.avisoGPS} role="status">
+            Posição atual fora da região offline.
+          </p>
+        )}
       {gps.mensagem && (
         <p className={estilos.avisoGPS} role="status">
           {gps.mensagem}

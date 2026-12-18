@@ -110,3 +110,10 @@ Ao tomar nova decisão, registrar data, descrição, motivação, impacto em req
 - Busca global interna depende da configuração MapTiler; busca de locais/POIs visíveis e pesquisa externa OpenStreetMap são alternativas sem chave. Não integrar automaticamente Nominatim público. Não arquivar os resultados remotos; confirmar ponto explicitamente.
 - Câmera inicial Brasil na ausência de Casa/região anterior; salvar somente última câmera manual quando GPS desligado. Não registrar posições de GPS em sequência.
 - Missão criada em ponto sem local cadastrado cria um local temporário com categoria de local escolhida e uma única gravação atômica. Sem mudança do contrato JSON. POIs reconhecidos por classes conhecidas não são importados automaticamente.
+
+
+## Revisão técnica da Fase 8 (pendente de validação do proprietário)
+
+- Substituição do provedor cartográfico online por VersaTiles Colorful e Photon sem chave; preservar MapLibre e os dados. Motivo: termos da instância pública antes usada e simplicidade/custo zero. Não há cobrança nem garantia de uptime.
+- Rotas internas por OSRM/FOSSGIS, acesso explícito e baixa frequência; Google Maps externo. Rota e coordenadas de consulta não são armazenadas no app.
+- Mapas offline por extração do arquivo diário oficial Protomaps ou importação regional; OPFS local (sem IndexedDB ou relacional), limites descritos no README. Não baixar tiles públicos em massa. Estilo sem nomes de vias nesta fase; seleção manual de região. Não afirmar fase concluída antes de teste real.

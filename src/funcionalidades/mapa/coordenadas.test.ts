@@ -8,7 +8,7 @@ import {
   lerCoordenadas,
   salvarCamera,
 } from './coordenadas';
-import { configurarMapa } from './provedor';
+import { provedor } from './provedor';
 import { categoriaPOI } from './seletores';
 beforeEach(() => localStorage.clear());
 test('lê coordenadas explícitas de links e não consulta rede nem aceita domínio falso', () => {
@@ -53,11 +53,9 @@ test('preferência de câmera independente do envelope e recuperação tolerante
   localStorage.setItem(CHAVE_CAMERA, JSON.stringify({ ...CAMERA_INICIAL, zoom: 100 }));
   expect(lerCamera()).toBeUndefined();
 });
-test('OpenFreeMap padrão sem chave e MapTiler mediante configuração', () => {
-  expect(configurarMapa().estilo).toBe('https://tiles.openfreemap.org/styles/liberty');
-  const m = configurarMapa('exemplo-ficticio');
-  expect(m.nome).toBe('MapTiler');
-  expect(m.estilo).toContain('key=exemplo-ficticio');
+test('VersaTiles sem chave', () => {
+  expect(provedor.nome).toBe('VersaTiles');
+  expect(provedor.estilo).toBe('https://tiles.versatiles.org/assets/styles/colorful/style.json');
 });
 test('somente classes conhecidas recebem sugestões de categoria', () => {
   expect(categoriaPOI('shop', 'supermarket')).toBe('Mercado');

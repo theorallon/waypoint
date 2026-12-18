@@ -33,3 +33,10 @@ Para cada dependência externa, registrar nome/versão, fonte/URL, data de consu
 - [MapTiler preços Cloud](https://www.maptiler.com/cloud/pricing/) e [medição de franquia](https://docs.maptiler.com/guides/account/sessions-vs-requests/) — plano Free suspende serviço no limite, nenhuma cobrança habilitada.
 - [MapTiler atribuição](https://docs.maptiler.com/guides/map-design/attribution/add-attribution/) — manter atribuição e logo no plano Free. [MapTiler geocoding](https://docs.maptiler.com/cloud/api/geocoding/) — busca explícita no navegador, sem guardar resposta remota.
 - [Uso Nominatim público](https://operations.osmfoundation.org/policies/nominatim/) — não integrado como geocodificador automático; há limites, restrições específicas para código gerado e orientação de privacidade.
+
+## Fase 8 — referências atuais (18/12/2026)
+
+- [VersaTiles termos](https://versatiles.org/terms/) e [guia de tiles](https://docs.versatiles.org/guides/use_tiles_versatiles_org.html): serviço demo aberto, uso leve, sem raspagem ou download em massa; sem garantia.
+- [Geocodificador VersaTiles](https://docs.versatiles.org/guides/use_geocode_versatiles_org.html): Photon, pesquisa explícita, CORS, limites e privacidade.
+- [Política e privacidade FOSSGIS](https://routing.openstreetmap.de/about.html): rotas registradas no servidor, máximo uma solicitação por segundo, atribuição e correção do mapa.
+- [Protomaps recorte de regiões](https://docs.protomaps.com/guide/getting-started), [camadas](https://docs.protomaps.com/basemaps/layers) e [catálogo diário](https://maps.protomaps.com/builds): dados ODbL, arquivos vetoriais e leituras parciais. Não usar arquivos planetários como serviço online; extração regional limitada.

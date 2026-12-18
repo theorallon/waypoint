@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Botao } from '../componentes/Botao/Botao';
 import { Painel } from '../componentes/Painel/Painel';
 import { Modal } from '../componentes/Modal/Modal';
@@ -11,6 +11,10 @@ import { useDadosAplicacao, useHoje } from '../estado/DadosAplicacao';
 import { locaisDaMissao, marcadores, type PontoCartografico } from './mapa/seletores';
 import type { Coordenadas } from './mapa/coordenadas';
 import estilos from './Mapa.module.css';
+import { PainelRota } from './mapa/PainelRota';
+import type { Rota } from './mapa/rotas';
+import { GerenciarRegioes } from './mapa/GerenciarRegioes';
+import { ativarRegiao, listarRegioes, regiaoAtivaId, type Regiao } from './mapa/offline';
 
 const Cartografia = lazy(() => import('./mapa/MapaCartografico'));
 type Foco = { pontos: Coordenadas[]; indice: number };
@@ -18,6 +22,51 @@ export function Mapa() {
   const { envelope, ocupado, falha } = useDadosAplicacao();
   const hoje = useHoje();
   const dados = envelope?.dados;
+  const [rota, setRota] = useState<Rota>();
+  const [abrirRota, setAbrirRota] = useState(false);
+  const [regioes, setRegioes] = useState<Regiao[]>([]);
+  const [ativa, setAtiva] = useState(regiaoAtivaId);
+  const [carregandoRegioes, setCarregandoRegioes] = useState(true);
+  const [erroRegioes, setErroRegioes] = useState('');
+  const [gerenciar, setGerenciar] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    void listarRegioes()
+      .then(
+        (r) => {
+          if (vivo) setRegioes(r);
+        },
+        () => {
+          if (vivo) setErroRegioes('Mapas offline indisponíveis neste navegador.');
+        },
+      )
+      .finally(() => {
+        if (vivo) setCarregandoRegioes(false);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  const atualizarRegioes = async () => {
+    try {
+      setRegioes(await listarRegioes());
+      setErroRegioes('');
+    } catch {
+      setErroRegioes('Não foi possível ler os mapas salvos.');
+    }
+  };
+  const selecionarRegiao = (id: string) => {
+    try {
+      ativarRegiao(id);
+      setAtiva(id);
+      setRota(undefined);
+      setAbrirRota(false);
+      setFoco(undefined);
+    } catch {
+      setErroRegioes('Não foi possível gravar a preferência de mapa.');
+    }
+  };
+  const regiao = regioes.find((r) => r.id === ativa);
   const [localId, setLocalId] = useState<string>();
   const [ponto, setPonto] = useState<PontoCartografico>();
   const [foco, setFoco] = useState<Foco>();
@@ -50,6 +99,8 @@ export function Mapa() {
     setFoco((a) => ({ pontos, indice: (a?.indice ?? 0) + 1 }));
   const escolherLocal = (id: string) => {
     if (!dados?.locais[id]) return;
+    setRota(undefined);
+    setAbrirRota(false);
     setLocalId(id);
     setPonto(undefined);
     centralizar([dados.locais[id].coordenadas]);
@@ -67,18 +118,31 @@ export function Mapa() {
           </div>
         }
       >
-        <Cartografia
-          locais={locais}
-          casa={casa?.coordenadas}
-          ponto={ponto}
-          selecionado={local?.id}
-          foco={foco}
-          aoPonto={(p) => {
-            setLocalId(undefined);
-            setPonto(p);
-          }}
-          aoLocal={escolherLocal}
-        />
+        {carregandoRegioes && ativa ? (
+          <div className={estilos.aviso}>Carregando região offline…</div>
+        ) : ativa && !regiao ? (
+          <div className={estilos.aviso}>
+            Região offline indisponível. Escolha outra região ou volte ao mapa online.
+          </div>
+        ) : (
+          <Cartografia
+            key={regiao?.id ?? 'online'}
+            regiao={regiao}
+            rota={rota}
+            locais={locais}
+            casa={casa?.coordenadas}
+            ponto={ponto}
+            selecionado={local?.id}
+            foco={foco}
+            aoPonto={(p) => {
+              setRota(undefined);
+              setAbrirRota(false);
+              setLocalId(undefined);
+              setPonto(p);
+            }}
+            aoLocal={escolherLocal}
+          />
+        )}
       </Suspense>
       <div className={estilos.sobreposto}>
         <div className={estilos.lateral}>
@@ -111,6 +175,8 @@ export function Mapa() {
                     ]}
                     onChange={(e) => {
                       setCategoria(e.target.value);
+                      setRota(undefined);
+                      setAbrirRota(false);
                       setLocalId(undefined);
                     }}
                   />
@@ -118,6 +184,8 @@ export function Mapa() {
                     selecionado={soMissoes}
                     onClick={() => {
                       setSoMissoes((v) => !v);
+                      setRota(undefined);
+                      setAbrirRota(false);
                       setLocalId(undefined);
                     }}
                   >
@@ -132,7 +200,11 @@ export function Mapa() {
                     ]}
                     onChange={(e) => {
                       if (e.target.value) escolherLocal(e.target.value);
-                      else setLocalId(undefined);
+                      else {
+                        setLocalId(undefined);
+                        setRota(undefined);
+                        setAbrirRota(false);
+                      }
                     }}
                   />
                 </>
@@ -140,6 +212,22 @@ export function Mapa() {
               {(local || ponto) && (
                 <>
                   <strong>{local?.nome ?? ponto?.nome ?? 'Ponto selecionado'}</strong>
+                  {regiao &&
+                    (() => {
+                      const destino = local?.coordenadas ?? ponto!;
+                      const [o, s, l, n] = regiao.limites;
+                      return (
+                        (destino.longitude < o ||
+                          destino.longitude > l ||
+                          destino.latitude < s ||
+                          destino.latitude > n) && (
+                          <p role="status">
+                            Este ponto está fora da região baixada. Use outra região ou volte ao
+                            mapa online.
+                          </p>
+                        )
+                      );
+                    })()}
                   {local && (
                     <span>
                       {dados?.categoriasLocais[local.categoriaId]?.nome} ·{' '}
@@ -161,8 +249,29 @@ export function Mapa() {
                     </>
                   )}
                   <Botao
+                    selecionado={abrirRota}
+                    onClick={() => {
+                      setAbrirRota((v) => !v);
+                      setRota(undefined);
+                    }}
+                  >
+                    Traçar rota
+                  </Botao>
+                  {abrirRota && (local || ponto) && (
+                    <PainelRota
+                      key={local?.id ?? 'ponto'}
+                      destino={local?.coordenadas ?? ponto!}
+                      locais={Object.values(dados?.locais ?? {}).filter((l) => !l.arquivadoEm)}
+                      rota={rota}
+                      aoRota={setRota}
+                      offline={!!ativa}
+                    />
+                  )}
+                  <Botao
                     variante="discreto"
                     onClick={() => {
+                      setRota(undefined);
+                      setAbrirRota(false);
                       setLocalId(undefined);
                       setPonto(undefined);
                     }}
@@ -173,6 +282,24 @@ export function Mapa() {
               )}
               {!local && !ponto && (
                 <span className={estilos.ajuda}>Selecione um ponto no mapa ou um marcador.</span>
+              )}
+            </div>
+          </Painel>
+          <Painel titulo="Mapas offline" recolhivel>
+            <div className={estilos.pilha}>
+              {ativa && <strong>Offline · {regiao?.nome ?? 'Região indisponível'}</strong>}
+              <Botao selecionado={gerenciar} onClick={() => setGerenciar((v) => !v)}>
+                {gerenciar ? 'Ocultar regiões' : 'Gerenciar regiões'}
+              </Botao>
+              {gerenciar && (
+                <GerenciarRegioes
+                  centro={local?.coordenadas ?? ponto}
+                  regioes={regioes}
+                  ativa={ativa}
+                  aoAtivar={selecionarRegiao}
+                  aoAtualizar={atualizarRegioes}
+                  erro={erroRegioes}
+                />
               )}
             </div>
           </Painel>
