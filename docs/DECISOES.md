@@ -124,3 +124,7 @@ Ao tomar nova decisão, registrar data, descrição, motivação, impacto em req
 - Proprietário autorizou avanço apesar de aparente falha do mapa offline. Requisito offline não excluído, pendência antes da versão 1.0.
 - Mapeamentos por dispositivo, dois contextos, entrada principal/alternativa, zona morta 0,23, limiar 0,55, repetição 360/110 ms, comandos de mapa no teclado WASD/IJKL, Q/E abas, F View, M Menu, F2 editor. Restaurar os padrões com confirmação. Hardware real ainda precisa ser aprovado.
 - Diálogos próprios para texto/select/data; seletores nativos de arquivos dependem do sistema. Nenhuma vibração, conta ou dependência adicional.
+
+## Registro provisório da implementação (Fase 10)
+
+A autenticação, hospedagem e sincronização Firebase estavam aprovadas no planejamento, mas permanecem bloqueadas nesta implementação: os termos dos serviços remetem à necessidade de capacidade legal para contratar. A alternativa entregue, pendente de validação pelo proprietário, é transferência manual criptografada e mesclagem local por arquivo, sem provedor externo. Não substitui silenciosamente o requisito de sincronização automática e não implica autorização para configurar contas, cobrança ou implantação.

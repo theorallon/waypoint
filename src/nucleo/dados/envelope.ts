@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { esquemaSincronizacaoManual } from './mesclagem';
 import {
   colecoesDados,
   colecoesRegistros,
@@ -58,6 +59,7 @@ export const esquemaEnvelope = z
     idVersao: z.uuid().optional(),
     dados: esquemaDados,
     operacoesPendentes: z.array(esquemaOperacao),
+    sincronizacaoManual: esquemaSincronizacaoManual.optional(),
   })
   .superRefine((e, ctx) => {
     if ((e.revisaoLocal === 0) !== (e.idVersao === undefined)) {

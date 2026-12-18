@@ -40,3 +40,7 @@ Atue como uma combinação de **DEV SÊNIOR, DBA SÊNIOR e QA SÊNIOR**. Como DE
 3. Informar comandos executados, resultado, arquivos alterados, limitações e passos manuais para o usuário. Testes do controle real, GPS, celular, quotas e regiões offline precisam de validação física/externa.
 4. Atualizar `docs/PROGRESSO.md` e registrar novas decisões autorizadas. Não marcar item como concluído se somente existe a interface, mock ou hipótese.
 5. Se o limite de sessão estiver próximo, garantir checkpoint consistente antes de sair: salvar arquivos, verificar mudanças, escrever próximo passo e propor commit. Nada de refazer tudo na próxima sessão.
+
+## Pendência explícita após a Fase 10
+
+A integração Firebase planejada não foi realizada por restrição contratual identificada. Existe transferência manual criptografada independente de provedor, com mesclagem de três versões e conflitos visíveis. Não orientar cadastro ou configurar serviços externos incompatíveis com as condições de uso do proprietário. Preservar a pendência de nuvem e hospedagem e avançar na PWA local e gestão de dados aprovadas; não prometer sincronização automática. Retenção precisa abranger o histórico/lixeira, bases e fila locais.

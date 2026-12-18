@@ -1,11 +1,11 @@
 # Checkpoint de desenvolvimento — WAYPOINT
 
 **Última atualização:** 18/12/2026  
-**Estado:** Fases 1–7 aprovadas pelo proprietário, incluindo mapa real e marcador Casa após correção; Fase 8 implementada com offline relatado como aparentemente não funcional; proprietário autorizou adiar correção. Fase 9 implementada, aguardando QA do G5 Pro físico. Dados de domínio locais; cartografia online com provedor gratuito.  
+**Estado:** Fases 1–7 aprovadas pelo proprietário, incluindo mapa real e marcador Casa após correção; Fase 8 implementada com offline relatado como aparentemente não funcional; proprietário autorizou adiar correção. Fase 9: controle e teclado virtual confirmados pelo proprietário. Offline ainda não confirmado. Dados de domínio locais; cartografia online com provedor gratuito.  
 **Etapa conceitual:** concluída.  
 **Planejamento técnico:** concluído como especificação, validações pendentes.  
 **Prototipagem visual:** rascunho demonstrativo aprovado na paleta revisada, design documentado; não conectado a serviços reais.  
-**Fase atual de desenvolvimento:** Fase 9 (implementação entregue, validação física pendente). Fase 8 offline em aberto; PWA offline pendente.
+**Fase atual de desenvolvimento:** Fase 10 (transferência criptografada manual implementada; nuvem pendente). Fase 8 offline em aberto; PWA offline pendente.
 
 ## Entregue até agora
 
@@ -130,9 +130,9 @@
 
 ## Próxima entrega exata
 
-1. Validar Fase 9 com o Machenike G5 Pro e teclado conforme README. Verificar todos os fluxos, layout reconhecido, remapeamento e edição virtual. Corrigir pendências relatadas.
-2. Após aceitação do proprietário, Fase 10 — Firebase Authentication e sincronização, regras privadas, conflitos e custo zero (Spark). Não criar cobrança ou publicar dados sem autorização.
-3. Mapas offline da Fase 8 seguem abertos; retomar antes da versão 1.0, combinando validação regional e PWA (Fase 11).
+1. Validar a transferência manual criptografada em dois perfis ou dispositivos; a Fase 9 já teve controle e teclado virtual confirmados. Remapeamento e demais testes físicos entram no QA final.
+2. Após aceitação, Fase 11 — PWA instalável, shell offline, gestão de dados, retenção e backup manual. Fase 10 de sincronização automática/autenticação ainda pendente.
+3. Mapas offline da Fase 8 seguem abertos; retomar antes da versão 1.0, combinando validação regional e PWA.
 
 ## Checklist de fases
 
@@ -145,8 +145,8 @@
 - [x] Fase 6 — recorrências e calendário (aprovada pelo proprietário)
 - [x] Fase 7 — mapa e GPS (mapa e localização aprovados pelo proprietário)
 - [ ] Fase 8 — rotas e mapas offline (offline aparentemente não funcionou; correção adiada a pedido do proprietário)
-- [ ] Fase 9 — controles (implementação aguardando G5 Pro real)
-- [ ] Fase 10 — Firebase e sync
+- [x] Fase 9 — controles (controle e teclado virtual aprovados pelo proprietário; testes físicos adicionais continuam no QA final)
+- [ ] Fase 10 — núcleo de transferência manual implementado; autenticação e nuvem pendentes
 - [ ] Fase 11 — PWA e gestão de dados
 - [ ] Fase 12 — QA final e implantação
 
@@ -166,8 +166,15 @@
 
 | 18/12/2026 / Fase 7 | MapLibre, OpenFreeMap/MapTiler opcional, GPS, marcadores, captura/links, filtros | `verificar` ok (93 testes/17 arquivos); build com aviso de bundle | Validação WebGL/serviço/GPS real pelo proprietário; Fase 8 depois. |
 
+### Fase 10 — transferência manual criptografada (18/12/2026)
+
+- Alternativa provisória de custo zero e independente de provedor, por restrição contratual verificada nos termos do Firebase e Google APIs. Não se alterou a decisão final sobre nuvem; integração, login e hospedagem externos seguem pendentes.
+- Núcleo `mesclagem.ts`, `criptografia.ts`, metadados opcionais do envelope e transações existentes (sem migração destrutiva); UI em Ajustes. Criptografia AES-GCM-256, salt/IV aleatórios, PBKDF2-SHA256 com 600.000 iterações, validação Zod e confirmação, sem senha persistida. Arquivos não contêm posição ao vivo, mapas baixados, demonstração ou remapeamento local. Dados locais continuam sem cifragem.
+- Mesclagem de três versões por campo, base compartilhada, validação global, conflitos com escolha manual, versionamento por UUID e proteção contra arquivo antigo conhecido. Até quatro bases recentes; sem base comum, bloqueia intercâmbio já conciliado. Não há ACK remoto nem remoção da fila por exportação. Controle do seletor de arquivos do sistema operacional depende do navegador; teste físico pendente.
+- Verificação: 132 testes em 27 arquivos, tipagem, lint, Prettier e build; aviso de tamanho de bundles não bloqueante. Testes automatizados para retorno entre dois dispositivos simulados, conflito, edição/exclusão, reimportação, quota, versão concorrente, senha inválida, integridade criptográfica e UI com confirmação. Chromium local não iniciou (executável indisponível); não houve teste em dois aparelhos físicos nem serviço externo.
+- A fase 8 offline continua sem confirmação. Retenção efetiva e PWA instalável seguem pendentes; a fase 11 deve incluir expiração também das bases e operações que guardem snapshots antigos. Mapas offline e hospedagem devem ser reavaliados antes da 1.0.
+
 ### Handoff da última sessão
 
-- Última tarefa: Fase 9. Fases 1–7 aprovadas; Fase 8 offline aberta, avanço autorizado pelo proprietário.
-- Arquivos: `src/funcionalidades/controles/`, integração no Aplicativo, Ajustes, MapaCartografico, detalhes/formulários. Preferências por navegador; nenhuma alteração de domínio.
-- Próxima tarefa: validação física e Fase 10 após aprovação; corrigir mapas offline e validar PWA antes da versão 1.0.
+- Última tarefa: Fase 10 parcial. Fases 1–7 e controle/teclado virtual da Fase 9 aprovados; Fase 8 offline aberta.
+- Próxima tarefa: após aprovação, Fase 11 PWA instalável, cache do app shell, gestão de dados, retenção e backup. A hospedagem e sincronização automática a avaliar; não configurar serviços externos restritos.

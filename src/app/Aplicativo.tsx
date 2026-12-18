@@ -48,7 +48,7 @@ function Estrutura() {
             texto={rotuloGPS(gps.estado)}
             tom={gps.estado === 'ativo' ? 'sucesso' : gps.estado === 'erro' ? 'alerta' : 'neutro'}
           />
-          <Status tom="alerta" texto={ocupado ? 'Salvando localmente…' : 'Sem sincronização'} />
+          <Status tom="alerta" texto={ocupado ? 'Salvando localmente…' : 'Transferência manual'} />
         </span>
       </header>
       <nav className={estilos.abas} aria-label="Principal" data-grupo-navegacao="">

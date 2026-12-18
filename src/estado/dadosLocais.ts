@@ -1,4 +1,5 @@
 import { createStore } from 'zustand/vanilla';
+import type { SincronizacaoManual } from '../nucleo/dados/mesclagem';
 import type { Envelope } from '../nucleo/dados/envelope';
 import type { AlterarDados, Falha, Repositorio, Resultado } from '../nucleo/dados/repositorio';
 
@@ -7,7 +8,10 @@ type Estado = {
   falha: Falha | null;
   ocupado: boolean;
   recarregar: () => void;
-  alterar: (acao: AlterarDados) => Promise<Resultado<Envelope>>;
+  alterar: (
+    acao: AlterarDados,
+    transferencia?: { idVersao?: string; meta: SincronizacaoManual },
+  ) => Promise<Resultado<Envelope>>;
 };
 
 export function criarEstadoDados(repositorio: Repositorio) {
@@ -21,7 +25,7 @@ export function criarEstadoDados(repositorio: Repositorio) {
       if (resultado.ok) set({ envelope: resultado.valor, falha: null });
       else set({ falha: resultado });
     },
-    alterar: async (acao) => {
+    alterar: async (acao, transferencia) => {
       const estado = get();
       if (!estado.envelope || estado.ocupado || estado.falha) {
         return (
@@ -33,7 +37,11 @@ export function criarEstadoDados(repositorio: Repositorio) {
         );
       }
       set({ ocupado: true });
-      const resultado = await repositorio.alterar(estado.envelope.idVersao, acao);
+      const resultado = await repositorio.alterar(
+        transferencia ? transferencia.idVersao : estado.envelope.idVersao,
+        acao,
+        transferencia?.meta,
+      );
       if (resultado.ok) {
         // Ler novamente para não exibir um snapshot antigo após outra aba ter escrito.
         const maisRecente = repositorio.carregar();

@@ -23,3 +23,6 @@ mapas-offline/
 *service-account*.json
 
 *.tsbuildinfo
+
+# Transferências pessoais criptografadas.
+*.waypoint

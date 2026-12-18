@@ -1,3 +1,4 @@
+import type { SincronizacaoManual } from './mesclagem';
 import { esquemaDados, type Dados } from './contratos';
 import {
   envelopeVazio,
@@ -112,6 +113,7 @@ export function criarRepositorio({
   async function alterar(
     idVersaoEsperada: string | undefined,
     alterarDados: AlterarDados,
+    sincronizacaoManual?: SincronizacaoManual,
   ): Promise<Resultado<Envelope>> {
     try {
       return await comExclusaoMutua(chave, () => {
@@ -132,20 +134,25 @@ export function criarRepositorio({
           return falha(erro instanceof ConflitoLocal ? 'conflito' : 'validacao');
         }
         const mudancas = gerarMudancas(atual.valor.dados, dados);
-        if (!mudancas.length) return atual;
+        if (!mudancas.length && !sincronizacaoManual) return atual;
         const candidato = {
           ...atual.valor,
           dados,
           idVersao: novoId(),
           revisaoLocal: atual.valor.revisaoLocal + 1,
+          sincronizacaoManual: sincronizacaoManual ?? atual.valor.sincronizacaoManual,
           operacoesPendentes: [
             ...atual.valor.operacoesPendentes,
-            {
-              opId: novoId(),
-              criadaEm: agora(),
-              revisaoBaseLocal: atual.valor.revisaoLocal,
-              mudancas,
-            },
+            ...(mudancas.length
+              ? [
+                  {
+                    opId: novoId(),
+                    criadaEm: agora(),
+                    revisaoBaseLocal: atual.valor.revisaoLocal,
+                    mudancas,
+                  },
+                ]
+              : []),
           ],
         };
         const validado = esquemaEnvelope.safeParse(candidato);

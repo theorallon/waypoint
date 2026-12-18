@@ -2,7 +2,7 @@
 
 Aplicativo pessoal de organização da rotina por missões georreferenciadas. Especificação inicial 1.0 — 17/12/2026.
 
-O projeto possui fundação, interface, núcleo local e **missões, locais, categorias, recorrências, calendário mensal, mapa real online, GPS opcional, rotas, regiões offline (pendência Fase 8) e controles/teclado virtual (Fase 9, em validação física)**. Dados em JSON no LocalStorage; cartografia regional em OPFS. Sincronização, backup e PWA instalável ainda pendentes. Estado detalhado em [PROGRESSO.md](docs/PROGRESSO.md).
+O projeto possui fundação, interface, núcleo local e **missões, locais, categorias, recorrências, calendário mensal, mapa real online, GPS opcional, rotas, regiões offline (pendência Fase 8) e controles/teclado virtual (Fase 9, funcionamento confirmado pelo proprietário) e transferência manual criptografada (Fase 10 parcial)**. Dados em JSON no LocalStorage; cartografia regional em OPFS. Sincronização automática em nuvem, backup dedicado e PWA instalável ainda pendentes. Estado detalhado em [PROGRESSO.md](docs/PROGRESSO.md).
 
 ## Como rodar
 
@@ -126,3 +126,14 @@ Use `PROMPT_RETOMADA.md`. A fonte de verdade será o estado real dos arquivos, G
 ## Custos
 
 **R$ 0 de implantação e R$ 0 mensais, obrigatoriamente.** Firebase Spark e subdomínio gratuito; nenhum plano pago, serviço que cobre excedentes ou infraestrutura doméstica obrigatória. Se uma integração não puder cumprir o requisito gratuitamente, interrompa apenas essa integração, registre o problema e apresente opções antes de alterar o escopo.
+
+### Testar Fase 10 — transferência segura entre dispositivos
+
+**Alternativa provisória, sem nuvem.** Os termos do Firebase Hosting/Realtime Database remetem aos termos das APIs Google, com requisito de idade/capacidade legal para contratar. Nenhum SDK, conta, projeto ou configuração Firebase foi criado. A opção de sincronização automática e autenticação permanece pendente de definição. Consulte https://firebase.google.com/terms e https://developers.google.com/terms/.
+
+1. No PC, abra Ajustes > Transferência entre dispositivos > Exportar arquivo. Escolha uma frase-senha longa e exclusiva (mínimo 12 caracteres) e confirme. Guarde a senha separadamente; ela não é salva pelo WAYPOINT e não há recuperação.
+2. Copie o arquivo `.waypoint` para outro dispositivo com esta mesma versão do aplicativo, por um meio privado de sua escolha. Na tela Ajustes desse dispositivo, importe o arquivo, informe a senha, analise a prévia e confirme. Nenhum registro é alterado antes da confirmação.
+3. Em uma instalação vazia, as missões/locais devem ser recuperados. Altere o título de uma missão em um dispositivo e a prioridade em outro; exporte o segundo, importe no primeiro. Confira a união dos campos. Exporte o resultado e importe nos outros dispositivos.
+4. Altere o mesmo título para dois valores diferentes nos dois dispositivos; exporte/importa para visualizar o conflito e escolher o valor. Reimporte o mesmo arquivo e confira que não duplica missões. Teste uma senha incorreta e um arquivo inválido; nenhum deve gravar dados.
+5. A troca é manual. Não há login, upload, servidor, sincronização em segundo plano ou confirmação remota. Prefira trocar o resultado conciliado logo após editar: até quatro bases recentes são guardadas localmente. Se não houver ancestral conhecido após uma importação, a operação é bloqueada em vez de arriscar restaurar dados antigos. Dados locais continuam em JSON não cifrado, com a proteção do perfil do navegador. Arquivo de transferência não deve ir ao Git.
+6. O navegador exige contexto seguro (localhost ou HTTPS), Web Crypto, Web Locks e espaço em LocalStorage. O seletor nativo de arquivos pode exigir mouse, toque ou teclado físico. O offline completo e a retenção de histórico/lixeira, inclusive cópias nas bases e fila, continuam pendentes.

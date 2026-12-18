@@ -91,6 +91,8 @@ Saída: fluxos essenciais operáveis em controle, teclado, mouse/toque; hardware
 
 ## Fase 10 — Firebase e sync
 
+Implementação parcial por alternativa manual sem conta: transferência cifrada, mesclagem e conflitos. Requisitos de nuvem não concluídos; termos do provedor exigem capacidade legal para contratar. A próxima fase pode avançar sem encerrar esta pendência.
+
 - [ ] Conta proprietária provisão manual, Auth e-mail/senha e sessão, UID único, regras fechadas, testes no emulador.
 - [ ] Protocolo de fila persistente, ACK real, revisão, mesclagem por campo/grupo, conflitos manuais, exclusão/restauração/tombstones/rebase, status visível.
 - [ ] Testar recarga offline, dois dispositivos, conflito, falha, relógio divergente, idempotência e logout.

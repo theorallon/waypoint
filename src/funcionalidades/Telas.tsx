@@ -9,6 +9,7 @@ import { PainelPersistencia } from './persistencia/PainelPersistencia';
 import { HistoricoLixeira } from './missoes/HistoricoLixeira';
 import estilos from './Telas.module.css';
 import { rotuloGPS, useGPS } from '../estado/GPS';
+import { PainelSincronizacao } from './sincronizacao/PainelSincronizacao';
 import { AjustesControles } from './controles/AjustesControles';
 
 export { TelaLocais as Locais } from './locais/TelaLocais';
@@ -17,7 +18,7 @@ export { Calendario } from './calendario/Calendario';
 const CATEGORIAS = [
   'Preferências',
   'GPS',
-  'Sincronização e conta',
+  'Transferência entre dispositivos',
   'Controles',
   'Mapas offline',
   'Backup',
@@ -47,6 +48,8 @@ export function Ajustes() {
               </>
             ) : c === 'Controles' ? (
               <AjustesControles />
+            ) : c === 'Transferência entre dispositivos' ? (
+              <PainelSincronizacao />
             ) : c === 'Mapas offline' ? (
               <>
                 <p>
@@ -66,11 +69,12 @@ export function Ajustes() {
       <Modal aberto={sobre} titulo="Sobre o armazenamento" aoFechar={() => setSobre(false)}>
         <p>
           As missões, locais e categorias cadastrados são salvos neste navegador. A demonstração de
-          persistência utiliza dados de teste separados. Nenhum dado é sincronizado nesta versão.
+          persistência utiliza dados de teste separados. A transferência criptografada é manual, sem
+          nuvem.
         </p>
         <p>
-          Não limpe os dados deste site se quiser preservar seus dados. Backup manual e
-          sincronização serão integrados posteriormente.
+          Não limpe os dados deste site se quiser preservar seus dados. Use a transferência manual
+          criptografada para uma cópia portátil.
         </p>
       </Modal>
     </div>
