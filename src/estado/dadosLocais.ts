@@ -1,3 +1,5 @@
+import { registrarDiagnostico } from '../nucleo/dados/diagnostico';
+import type { Dados } from '../nucleo/dados/contratos';
 import { createStore } from 'zustand/vanilla';
 import type { SincronizacaoManual } from '../nucleo/dados/mesclagem';
 import type { Envelope } from '../nucleo/dados/envelope';
@@ -8,6 +10,8 @@ type Estado = {
   falha: Falha | null;
   ocupado: boolean;
   recarregar: () => void;
+  versaoRestauracao: Repositorio['versaoRestauracao'];
+  restaurar: (token: string | null, dados: Dados) => Promise<Resultado<Envelope>>;
   alterar: (
     acao: AlterarDados,
     transferencia?: { idVersao?: string; meta: SincronizacaoManual },
@@ -23,7 +27,27 @@ export function criarEstadoDados(repositorio: Repositorio) {
       const resultado = repositorio.carregar();
       // Se o disco mudou para um estado inválido, conservar em memória a última leitura válida.
       if (resultado.ok) set({ envelope: resultado.valor, falha: null });
-      else set({ falha: resultado });
+      else {
+        registrarDiagnostico(resultado.codigo);
+        set({ falha: resultado });
+      }
+    },
+    versaoRestauracao: repositorio.versaoRestauracao,
+    restaurar: async (token, dados) => {
+      if (get().ocupado)
+        return { ok: false, codigo: 'conflito', mensagem: 'Aguarde a gravação em andamento.' };
+      set({ ocupado: true });
+      const r = await repositorio.restaurar(token, dados);
+      if (r.ok) {
+        const atual = repositorio.carregar();
+        if (atual.ok) set({ envelope: atual.valor, falha: null });
+        else set({ envelope: r.valor, falha: atual });
+      } else {
+        registrarDiagnostico(r.codigo);
+        set({ falha: r });
+      }
+      set({ ocupado: false });
+      return r;
     },
     alterar: async (acao, transferencia) => {
       const estado = get();
@@ -47,7 +71,10 @@ export function criarEstadoDados(repositorio: Repositorio) {
         const maisRecente = repositorio.carregar();
         if (maisRecente.ok) set({ envelope: maisRecente.valor, falha: null });
         else set({ envelope: resultado.valor, falha: maisRecente });
-      } else set({ falha: resultado });
+      } else {
+        registrarDiagnostico(resultado.codigo);
+        set({ falha: resultado });
+      }
       set({ ocupado: false });
       return resultado;
     },

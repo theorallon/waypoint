@@ -26,3 +26,6 @@ mapas-offline/
 
 # Transferências pessoais criptografadas.
 *.waypoint
+
+# Backups pessoais em JSON exportados pelo WAYPOINT.
+waypoint-backup-*.json

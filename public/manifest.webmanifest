@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "WAYPOINT",
+  "short_name": "WAYPOINT",
+  "description": "Missões, locais e calendário da sua rotina.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1f1a32",
+  "theme_color": "#1f1a32",
+  "icons": [
+    {
+      "src": "/icones/waypoint-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icones/waypoint-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

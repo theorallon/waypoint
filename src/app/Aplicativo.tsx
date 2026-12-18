@@ -11,6 +11,7 @@ import { Botao } from '../componentes/Botao/Botao';
 import estilos from './Aplicativo.module.css';
 import { ProvedorGPS, rotuloGPS, useGPS } from '../estado/GPS';
 import { ProvedorControles } from '../funcionalidades/controles/ProvedorControles';
+import { ProvedorPWA, usePWA } from '../funcionalidades/pwa/PWA';
 import { IndicadoresComandos } from '../funcionalidades/controles/AjustesControles';
 
 const ABAS = [
@@ -26,7 +27,9 @@ export function Aplicativo({ repositorio }: { repositorio?: Repositorio }) {
     <DadosAplicacao repositorio={repositorio}>
       <ProvedorGPS>
         <ProvedorControles>
-          <Estrutura />
+          <ProvedorPWA>
+            <Estrutura />
+          </ProvedorPWA>
         </ProvedorControles>
       </ProvedorGPS>
     </DadosAplicacao>
@@ -36,6 +39,7 @@ export function Aplicativo({ repositorio }: { repositorio?: Repositorio }) {
 function Estrutura() {
   const { falha, ocupado, recarregar } = useDadosAplicacao();
   const gps = useGPS();
+  const pwa = usePWA();
   return (
     <div className={estilos.aplicativo}>
       <a className={estilos.pular} href="#conteudo">
@@ -47,6 +51,10 @@ function Estrutura() {
           <Status
             texto={rotuloGPS(gps.estado)}
             tom={gps.estado === 'ativo' ? 'sucesso' : gps.estado === 'erro' ? 'alerta' : 'neutro'}
+          />
+          <Status
+            tom={pwa.online ? 'neutro' : 'alerta'}
+            texto={pwa.online ? 'Online' : 'Offline'}
           />
           <Status tom="alerta" texto={ocupado ? 'Salvando localmente…' : 'Transferência manual'} />
         </span>

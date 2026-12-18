@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useStore } from 'zustand';
 import { criarRepositorio, type Repositorio } from '../nucleo/dados/repositorio';
+import { precisaRetencao } from '../nucleo/dados/retencao';
 import { criarEstadoDados } from './dadosLocais';
 import {
   contextoAtual,
@@ -40,7 +41,12 @@ export function DadosAplicacao({
     };
   }, []);
   useEffect(() => {
-    if (envelope && !falha && !ocupado && precisaReconciliar(envelope.dados, hoje)) {
+    if (
+      envelope &&
+      !falha &&
+      !ocupado &&
+      (precisaReconciliar(envelope.dados, hoje) || precisaRetencao(envelope, agora))
+    ) {
       void alterar((dados) => {
         reconciliarPrazos(dados, { ...contextoAtual(), agora: new Date(agora) });
       });

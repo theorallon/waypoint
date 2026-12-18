@@ -102,9 +102,9 @@ Saída: sync validada em fluxo real autorizado e acesso indevido negado. Teste d
 
 ## Fase 11 — PWA e gestão de dados
 
-- [ ] Manifesto, instalação e Service Worker, cache app shell/update seguro, fallback offline após preparação, HTTPS.
-- [ ] Backup JSON manual e importação/restore validado, lixeira 30 dias, histórico 90 dias, purge ao usar/sincronizar preservando definições ativas. Sem backup automático.
-- [ ] Erros locais sanitizados e tratamento de quota de armazenamento.
+- [x] Manifesto, Service Worker, cache app shell/update seguro e fallback offline implementados. Contexto seguro e teste físico pendentes.
+- [x] Backup JSON manual e restore validado, lixeira 30 dias, histórico 90 dias, purge transacional com cursor e rebase seguro. Sem backup automático.
+- [x] Erros locais sanitizados e tratamento de quota de armazenamento.
 - [ ] Testar mobile real, navegador-desktop e notebook Linux, reabrir offline com sessão prévia; garanta configuração local dos mapas.
 
 Saída: PWA instalável, dados sobrevivem a fechamento, backup recuperável, histórico/lixeira consistentes, mapas offline validados.

@@ -2,7 +2,7 @@
 
 Aplicativo pessoal de organização da rotina por missões georreferenciadas. Especificação inicial 1.0 — 17/12/2026.
 
-O projeto possui fundação, interface, núcleo local e **missões, locais, categorias, recorrências, calendário mensal, mapa real online, GPS opcional, rotas, regiões offline (pendência Fase 8) e controles/teclado virtual (Fase 9, funcionamento confirmado pelo proprietário) e transferência manual criptografada (Fase 10 parcial)**. Dados em JSON no LocalStorage; cartografia regional em OPFS. Sincronização automática em nuvem, backup dedicado e PWA instalável ainda pendentes. Estado detalhado em [PROGRESSO.md](docs/PROGRESSO.md).
+O projeto possui fundação, interface, núcleo local e **missões, locais, categorias, recorrências, calendário mensal, mapa real online, GPS opcional, rotas, regiões offline (pendência Fase 8) e controles/teclado virtual (Fase 9, funcionamento confirmado pelo proprietário) e transferência manual criptografada (Fase 10 parcial)**. Dados em JSON no LocalStorage; cartografia regional em OPFS. Fase 11: PWA instalável, cache de abertura offline, backup manual, retenção e diagnóstico local implementados; testes em aparelhos reais pendentes. Sincronização automática em nuvem e hospedagem ainda pendentes. Estado detalhado em [PROGRESSO.md](docs/PROGRESSO.md).
 
 ## Como rodar
 
@@ -74,7 +74,7 @@ No PowerShell do Windows, se a execução de `npm.ps1` estiver bloqueada, utiliz
 
 Fontes: [VersaTiles — termos](https://versatiles.org/terms/), [Protomaps — recorte de arquivo](https://docs.protomaps.com/guide/getting-started), [FOSSGIS — uso e privacidade](https://routing.openstreetmap.de/about.html).
 
-Use dados fictícios para QA; antes de usar dados importantes, considere que backup manual, sincronização e proteção de sessão ainda não existem. A gravação depende de Web Locks em contexto seguro (localhost e HTTPS); a reabertura totalmente offline do app depende da Fase 11.
+Use dados fictícios para QA; antes de usar dados importantes, faça backup manual. Sincronização automática e proteção de sessão ainda não existem. A gravação depende de Web Locks em contexto seguro (localhost e HTTPS); a reabertura totalmente offline do app depende da Fase 11.
 
 Plano das provas de conceito: [FASE0_SPIKES.md](docs/FASE0_SPIKES.md). Não envie dados reais, senhas ou tokens ao repositório.
 
@@ -136,4 +136,33 @@ Use `PROMPT_RETOMADA.md`. A fonte de verdade será o estado real dos arquivos, G
 3. Em uma instalação vazia, as missões/locais devem ser recuperados. Altere o título de uma missão em um dispositivo e a prioridade em outro; exporte o segundo, importe no primeiro. Confira a união dos campos. Exporte o resultado e importe nos outros dispositivos.
 4. Altere o mesmo título para dois valores diferentes nos dois dispositivos; exporte/importa para visualizar o conflito e escolher o valor. Reimporte o mesmo arquivo e confira que não duplica missões. Teste uma senha incorreta e um arquivo inválido; nenhum deve gravar dados.
 5. A troca é manual. Não há login, upload, servidor, sincronização em segundo plano ou confirmação remota. Prefira trocar o resultado conciliado logo após editar: até quatro bases recentes são guardadas localmente. Se não houver ancestral conhecido após uma importação, a operação é bloqueada em vez de arriscar restaurar dados antigos. Dados locais continuam em JSON não cifrado, com a proteção do perfil do navegador. Arquivo de transferência não deve ir ao Git.
-6. O navegador exige contexto seguro (localhost ou HTTPS), Web Crypto, Web Locks e espaço em LocalStorage. O seletor nativo de arquivos pode exigir mouse, toque ou teclado físico. O offline completo e a retenção de histórico/lixeira, inclusive cópias nas bases e fila, continuam pendentes.
+6. O navegador exige contexto seguro (localhost ou HTTPS), Web Crypto, Web Locks e espaço em LocalStorage. O seletor nativo de arquivos pode exigir mouse, toque ou teclado físico. O shell offline e a retenção foram implementados na Fase 11; a validação física continua pendente.
+
+### Testar Fase 11 — instalar o WAYPOINT e abrir offline
+
+**Não use `npm run dev` para testar o Service Worker**: em desenvolvimento ele não é registrado. Para usar os dados que você já tem no navegador, mantenha exatamente a mesma origem (por exemplo, `http://localhost:5173`; não troque por 127.0.0.1, outro protocolo ou outra porta).
+
+1. Pare o servidor anterior com Ctrl+C. Atualize os arquivos do projeto sem apagar a pasta `.git` ou os dados do site. No PowerShell:
+
+   ```powershell
+   npm.cmd ci
+   npm.cmd run verificar
+   npm.cmd run preview -- --port 5173 --strictPort
+   ```
+
+2. Abra `http://localhost:5173/` no perfil de navegador em que usava o WAYPOINT. Ajustes > Instalação e uso offline. Aguarde a mensagem de aplicativo preparado. Se o botão de instalação estiver disponível, clique; caso contrário use o menu do navegador para instalar/adicionar à tela inicial (disponibilidade varia).
+3. Com dados fictícios, crie uma missão e um local; confirme que são salvos. Feche todas as janelas, desconecte a rede e **pare o servidor preview**. Abra o WAYPOINT instalado ou o mesmo endereço no mesmo perfil. A página, calendário, missões, categorias, locais e ajustes devem abrir sem servidor nem internet. Crie/edite uma missão, feche e reabra. Essa é a validação física do shell, separada do mapa.
+4. Para testar mapa offline, volte à rede e siga a seção de regiões da Fase 8. Depois de baixar/selecionar a região, repita o teste de reabertura sem rede. Sem região ativa, o app mostra aviso e permite selecionar uma região previamente salva. Busca e rotas novas dependem da rede; o Service Worker não baixa nem faz cache de tiles externos.
+5. Para atualizar, gere um novo build com o servidor preview disponível. Se Ajustes indicar nova versão preparada, salve os formulários, feche todas as janelas antigas e reabra. Sem atualização forçada nem exclusão de dados pessoais. Se o cache for removido pelo navegador, prepare novamente online. Em caso de falha persistente, use as ferramentas do navegador para desregistrar somente o Service Worker e reabrir online; não limpe o LocalStorage.
+6. Ao voltar ao modo dev, use uma porta de desenvolvimento distinta (não compartilha o mesmo LocalStorage) ou desregistre apenas o Service Worker na origem original e feche todas as janelas antes de iniciar Vite dev. Nunca limpe os dados do site para atualizar.
+7. Celular: o acesso por IP local HTTP não satisfaz o contexto seguro de PWA/Web Locks/GPS. É necessário disponibilizar o build numa origem HTTPS compatível, ou localhost no próprio aparelho. A hospedagem gratuita elegível ainda será avaliada na fase 12; não há link público nesta entrega.
+
+### Backup e retenção
+
+- Ajustes > Backup > Exportar backup JSON: arquivo privado **sem criptografia**, contém o domínio (inclusive coordenadas de locais); não é enviado à nuvem, não coloque no Git. Para transportar dados protegidos por senha, use a transferência criptografada.
+- Ajustes > Backup > Restaurar backup: importe JSON gerado pela Fase 11, analise a contagem de registros, confirme explicitamente. Isso substitui o conjunto de dados local e reinicia a fila/base da transferência. Antes, exporte o conjunto atual para guardá-lo, quando possível. A restauração também funciona sobre envelope corrompido; nunca sobrescreve versão futura não suportada, e falhas de quota/concorrência conservam o original. Mapas baixados, remapeamentos por dispositivo, GPS ao vivo, logs e histórico da fila não fazem parte do backup.
+- Histórico e ocorrências concluídas/encerradas expiram após 90 dias; lixeira após 30 dias. Não remove missões únicas, modelos de séries, locais ativos ou pendências por idade. A limpeza ocorre na abertura/uso e na gravação; não executa com todas as janelas fechadas. Cursor de séries evita que as ocorrências antigas sejam geradas de novo. Não faça downgrade para versões anteriores após a criação do cursor.
+- Por privacidade, ao expirar registros também se descartam as bases antigas e compacta-se a fila como estado atual; não é confirmação remota. Arquivo de transferência sem ancestral em comum será recusado para evitar ressurreição. Se os dispositivos perderem a base comum, guarde backups de todos, escolha conscientemente o estado que deseja conservar e use a restauração explícita para recomeçar; não há mesclagem segura automática nesse caso. Arquivos já exportados ficam sob sua guarda e não são apagados pelo app.
+- Ajustes > Diagnóstico local: até 20 códigos técnicos e datas; sem conteúdo de missões, endereços, senhas ou URLs. Nenhum envio externo.
+
+Testes: `npm run verificar` executa tipagem, lint, formatação, Vitest, build/precache e testes Node que simulam o worker (arquivos reais do build, navegação sem rede, atualização interrompida e terceiros não cacheados). Não são prova de instalação física em Windows/Android/iOS.

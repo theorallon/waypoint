@@ -131,7 +131,7 @@ export function prepararImportacao(
     throw new Error('Arquivo incoerente com a versão conhecida.');
   const ids = [arquivo.atual.id, ...arquivo.ancestrais.slice().reverse()];
   const comum = ids.map((id) => meta.bases.find((p) => p.id === id)).find(Boolean);
-  const vazio = iguais(atual, dadosVazios()) && meta.bases.length === 0;
+  const vazio = iguais(atual, dadosVazios()) && meta.bases.length === 0 && !meta.jaImportou;
   if (
     !comum &&
     !vazio &&

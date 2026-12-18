@@ -347,6 +347,7 @@ export function salvarMissao(
       dataInicio: v.dataInicio,
       dataFim: v.dataPrazo || undefined,
       vigenteDesde: mudouAgenda ? deslocarDia(hoje, 1) : regraAnterior?.vigenteDesde,
+      geradaAte: regraAnterior?.geradaAte,
       criadaEm: regraAnterior?.criadaEm ?? agora,
       atualizadaEm: agora,
       revisao: (regraAnterior?.revisao ?? 0) + 1,

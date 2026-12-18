@@ -92,6 +92,7 @@ const regraBase = {
   dataInicio: data,
   dataFim: data.optional(),
   vigenteDesde: data.optional(),
+  geradaAte: data.optional(), // Cursor mínimo para impedir recriação após retenção.
 };
 export const esquemaRecorrencia = z
   .discriminatedUnion('tipo', [

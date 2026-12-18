@@ -113,3 +113,16 @@ test('POI reconhecido exibe somente missão vinculada à categoria sem criar có
   expect(v.ok && Object.keys(v.valor.dados.missoes)).toHaveLength(2);
   expect(v.ok && Object.keys(v.valor.dados.locais)).toHaveLength(0);
 });
+
+test('sem conexão e sem região ativa, mapa alerta mas missões continuam acessíveis', async () => {
+  const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+  try {
+    const a = ambiente();
+    a.abrir();
+    await screen.findByText(/Sem internet. Selecione uma região baixada/);
+    expect(screen.getByRole('button', { name: 'Nova missão' })).toBeDefined();
+    expect(screen.queryByText('Selecionar ponto de teste')).toBeNull();
+  } finally {
+    online.mockRestore();
+  }
+});

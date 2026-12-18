@@ -44,7 +44,7 @@ export function HistoricoLixeira() {
           </ul>
         )}
         <small className={estilos.mutuado}>
-          Limpeza automática de registros após 90 dias ainda em preparação.
+          Registros históricos são removidos após 90 dias ao usar o aplicativo.
         </small>
       </Painel>
       <Painel titulo="Lixeira de missões" recolhivel inicialmenteAberto={false}>
@@ -85,8 +85,8 @@ export function HistoricoLixeira() {
           </ul>
         )}
         <small className={estilos.mutuado}>
-          Restauração disponível por 30 dias. A remoção automática dos registros expirados será
-          integrada posteriormente.
+          Restauração disponível por 30 dias. Registros expirados são removidos ao usar o
+          aplicativo.
         </small>
         {mensagem && (
           <p role="status">

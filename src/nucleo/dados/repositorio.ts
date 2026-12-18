@@ -1,5 +1,6 @@
 import type { SincronizacaoManual } from './mesclagem';
-import { esquemaDados, type Dados } from './contratos';
+import { limparRetencao, precisaRetencao } from './retencao';
+import { esquemaDados, dadosVazios, type Dados } from './contratos';
 import {
   envelopeVazio,
   esquemaEnvelope,
@@ -133,21 +134,34 @@ export function criarRepositorio({
             return { ok: false, codigo: 'validacao', mensagem: erro.message };
           return falha(erro instanceof ConflitoLocal ? 'conflito' : 'validacao');
         }
-        const mudancas = gerarMudancas(atual.valor.dados, dados);
-        if (!mudancas.length && !sincronizacaoManual) return atual;
+        const instante = agora();
+        const referencia = Date.parse(instante);
+        const metaProposta = sincronizacaoManual ?? atual.valor.sincronizacaoManual;
+        const rebase =
+          precisaRetencao(
+            { ...atual.valor, dados, sincronizacaoManual: metaProposta },
+            referencia,
+          ) || precisaRetencao(atual.valor, referencia);
+        if (rebase) limparRetencao(dados, referencia);
+        // Não há servidor/ACK nesta versão. Ao expirar snapshots, criar uma base local nova
+        // com o estado sobrevivente, em vez de manter conteúdo pessoal expirado nas operações.
+        const mudancas = gerarMudancas(rebase ? dadosVazios() : atual.valor.dados, dados);
+        if (!mudancas.length && !sincronizacaoManual && !rebase) return atual;
         const candidato = {
           ...atual.valor,
           dados,
           idVersao: novoId(),
           revisaoLocal: atual.valor.revisaoLocal + 1,
-          sincronizacaoManual: sincronizacaoManual ?? atual.valor.sincronizacaoManual,
+          sincronizacaoManual: rebase
+            ? { identidade: metaProposta?.identidade, bases: [], jaImportou: true }
+            : metaProposta,
           operacoesPendentes: [
-            ...atual.valor.operacoesPendentes,
+            ...(rebase ? [] : atual.valor.operacoesPendentes),
             ...(mudancas.length
               ? [
                   {
                     opId: novoId(),
-                    criadaEm: agora(),
+                    criadaEm: instante,
                     revisaoBaseLocal: atual.valor.revisaoLocal,
                     mudancas,
                   },
@@ -170,6 +184,52 @@ export function criarRepositorio({
     }
   }
 
+  // Token opaco de concorrência: nunca exibido, exportado ou registrado em logs.
+  function versaoRestauracao(): Resultado<string | null> {
+    try {
+      return sucesso(obterArmazenamento().getItem(chave));
+    } catch {
+      return falha('armazenamento');
+    }
+  }
+  async function restaurar(token: string | null, entrada: Dados): Promise<Resultado<Envelope>> {
+    try {
+      return await comExclusaoMutua(chave, () => {
+        const atualBruto = versaoRestauracao();
+        if (!atualBruto.ok) return atualBruto;
+        if (atualBruto.valor !== token) return falha('conflito');
+        const validacao = esquemaDados.safeParse(entrada);
+        if (!validacao.success) return falha('validacao');
+        const dados = validacao.data;
+        const instante = agora();
+        limparRetencao(dados, Date.parse(instante));
+        const anterior = carregar();
+        if (!anterior.ok && anterior.codigo === 'versao') return anterior;
+        const revisao = anterior.ok ? anterior.valor.revisaoLocal : 0;
+        const mudancas = gerarMudancas(dadosVazios(), dados);
+        const candidato = esquemaEnvelope.safeParse({
+          ...envelopeVazio(namespace),
+          dados,
+          idVersao: novoId(),
+          revisaoLocal: revisao + 1,
+          sincronizacaoManual: { bases: [], jaImportou: true },
+          operacoesPendentes: mudancas.length
+            ? [{ opId: novoId(), criadaEm: instante, revisaoBaseLocal: revisao, mudancas }]
+            : [],
+        });
+        if (!candidato.success) return falha('validacao');
+        try {
+          obterArmazenamento().setItem(chave, JSON.stringify(candidato.data));
+        } catch (erro) {
+          return erroEscrita(erro);
+        }
+        return sucesso(candidato.data);
+      });
+    } catch {
+      return falha('coordenacao');
+    }
+  }
+
   function observar(aoMudar: () => void) {
     const ouvinte = (evento: StorageEvent) => {
       if (evento.key === chave || evento.key === null) aoMudar();
@@ -177,6 +237,6 @@ export function criarRepositorio({
     window.addEventListener('storage', ouvinte);
     return () => window.removeEventListener('storage', ouvinte);
   }
-  return { chave, carregar, alterar, observar };
+  return { chave, carregar, alterar, observar, versaoRestauracao, restaurar };
 }
 export type Repositorio = ReturnType<typeof criarRepositorio>;

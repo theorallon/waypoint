@@ -10,18 +10,21 @@ import { HistoricoLixeira } from './missoes/HistoricoLixeira';
 import estilos from './Telas.module.css';
 import { rotuloGPS, useGPS } from '../estado/GPS';
 import { PainelSincronizacao } from './sincronizacao/PainelSincronizacao';
+import { PainelBackup, PainelDiagnostico } from './backup/PainelBackup';
+import { PainelPWA } from './pwa/PWA';
 import { AjustesControles } from './controles/AjustesControles';
 
 export { TelaLocais as Locais } from './locais/TelaLocais';
 
 export { Calendario } from './calendario/Calendario';
 const CATEGORIAS = [
-  'Preferências',
+  'Instalação e uso offline',
   'GPS',
   'Transferência entre dispositivos',
   'Controles',
   'Mapas offline',
   'Backup',
+  'Diagnóstico local',
 ];
 export function Ajustes() {
   const [sobre, setSobre] = useState(false);
@@ -34,7 +37,9 @@ export function Ajustes() {
       <div className={estilos.cartoes}>
         {CATEGORIAS.map((c) => (
           <Painel key={c} titulo={c}>
-            {c === 'GPS' ? (
+            {c === 'Instalação e uso offline' ? (
+              <PainelPWA />
+            ) : c === 'GPS' ? (
               <>
                 <Status texto={rotuloGPS(gps.estado)} />
                 <p>
@@ -58,8 +63,10 @@ export function Ajustes() {
                 </p>
                 <Link to="/">Abrir mapa</Link>
               </>
+            ) : c === 'Backup' ? (
+              <PainelBackup />
             ) : (
-              <Status texto="Ainda não disponível" />
+              <PainelDiagnostico />
             )}
           </Painel>
         ))}

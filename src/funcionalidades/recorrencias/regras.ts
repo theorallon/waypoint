@@ -104,7 +104,11 @@ export function proximasDevidas(
   }
   const resultado: { regra: Recorrencia; dia: string }[] = [];
   for (const r of Object.values(d.recorrencias)) {
-    const ultima = ultimas.get(r.missaoId);
+    const ultimaPersistida = ultimas.get(r.missaoId);
+    const ultima = [ultimaPersistida, r.geradaAte]
+      .filter((v): v is string => !!v)
+      .sort()
+      .at(-1);
     let dia = proximaData(r, ultima ? deslocarDia(ultima, 1) : inicioVigente(r));
     while (dia && dia <= hoje && resultado.length < limite) {
       resultado.push({ regra: r, dia });

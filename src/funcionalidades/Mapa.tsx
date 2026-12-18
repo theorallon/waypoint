@@ -14,6 +14,7 @@ import estilos from './Mapa.module.css';
 import { PainelRota } from './mapa/PainelRota';
 import type { Rota } from './mapa/rotas';
 import { GerenciarRegioes } from './mapa/GerenciarRegioes';
+import { usePWA } from './pwa/PWA';
 import { ativarRegiao, listarRegioes, regiaoAtivaId, type Regiao } from './mapa/offline';
 
 const Cartografia = lazy(() => import('./mapa/MapaCartografico'));
@@ -21,6 +22,7 @@ type Foco = { pontos: Coordenadas[]; indice: number };
 export function Mapa() {
   const { envelope, ocupado, falha } = useDadosAplicacao();
   const hoje = useHoje();
+  const { online } = usePWA();
   const dados = envelope?.dados;
   const [rota, setRota] = useState<Rota>();
   const [abrirRota, setAbrirRota] = useState(false);
@@ -118,11 +120,16 @@ export function Mapa() {
           </div>
         }
       >
-        {carregandoRegioes && ativa ? (
+        {carregandoRegioes && (ativa || !online) ? (
           <div className={estilos.aviso}>Carregando região offline…</div>
         ) : ativa && !regiao ? (
           <div className={estilos.aviso}>
             Região offline indisponível. Escolha outra região ou volte ao mapa online.
+          </div>
+        ) : !online && !regiao ? (
+          <div className={estilos.aviso} role="status">
+            Sem internet. Selecione uma região baixada em Mapas offline para ver a cartografia.
+            Missões e locais continuam disponíveis.
           </div>
         ) : (
           <Cartografia
@@ -294,6 +301,13 @@ export function Mapa() {
           <Painel titulo="Mapas offline" recolhivel>
             <div className={estilos.pilha}>
               {ativa && <strong>Offline · {regiao?.nome ?? 'Região indisponível'}</strong>}
+              {!online &&
+                !ativa &&
+                regioes.map((r) => (
+                  <Botao key={r.id} onClick={() => selecionarRegiao(r.id)}>
+                    Usar offline: {r.nome}
+                  </Botao>
+                ))}
               <Botao selecionado={gerenciar} onClick={() => setGerenciar((v) => !v)}>
                 {gerenciar ? 'Ocultar regiões' : 'Gerenciar regiões'}
               </Botao>

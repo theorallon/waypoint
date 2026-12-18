@@ -5,6 +5,8 @@ import { Campo } from '../../componentes/Campo/Campo';
 import { Modal } from '../../componentes/Modal/Modal';
 import { useDadosAplicacao } from '../../estado/DadosAplicacao';
 import type { Envelope } from '../../nucleo/dados/envelope';
+import { precisaRetencao } from '../../nucleo/dados/retencao';
+import { registrarDiagnostico } from '../../nucleo/dados/diagnostico';
 import { gerarMudancas } from '../../nucleo/dados/envelope';
 import {
   cifrarTransferencia,
@@ -104,6 +106,11 @@ export function PainelSincronizacao() {
     }
     setProcessando(true);
     try {
+      if (precisaRetencao(envelope, Date.now())) {
+        const r = await alterar(() => undefined);
+        setErro(r.ok ? 'Registros expirados foram limpos. Gere o arquivo novamente.' : r.mensagem);
+        return;
+      }
       const preparado = prepararExportacao(
         envelope.dados,
         envelope.sincronizacaoManual ?? semSincronizacao(),
@@ -147,6 +154,7 @@ export function PainelSincronizacao() {
       setSenha('');
       setEscolhas({});
     } catch (e) {
+      registrarDiagnostico('transferencia-invalida');
       // Apenas mensagens controladas pelo núcleo são apresentadas; nenhuma telemetria.
       setErro(e instanceof Error ? e.message : 'Não foi possível ler o arquivo.');
     } finally {

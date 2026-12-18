@@ -5,7 +5,7 @@
 **Etapa conceitual:** concluída.  
 **Planejamento técnico:** concluído como especificação, validações pendentes.  
 **Prototipagem visual:** rascunho demonstrativo aprovado na paleta revisada, design documentado; não conectado a serviços reais.  
-**Fase atual de desenvolvimento:** Fase 10 (transferência criptografada manual implementada; nuvem pendente). Fase 8 offline em aberto; PWA offline pendente.
+**Fase atual de desenvolvimento:** Fase 11 (PWA, backup, retenção e diagnóstico implementados; aprovação e testes físicos pendentes). Fases 8 e 10 permanecem parcialmente abertas.
 
 ## Entregue até agora
 
@@ -130,9 +130,8 @@
 
 ## Próxima entrega exata
 
-1. Validar a transferência manual criptografada em dois perfis ou dispositivos; a Fase 9 já teve controle e teclado virtual confirmados. Remapeamento e demais testes físicos entram no QA final.
-2. Após aceitação, Fase 11 — PWA instalável, shell offline, gestão de dados, retenção e backup manual. Fase 10 de sincronização automática/autenticação ainda pendente.
-3. Mapas offline da Fase 8 seguem abertos; retomar antes da versão 1.0, combinando validação regional e PWA.
+1. Validar instalação e abertura offline seguindo README (preview de produção com mesma origem e servidor parado durante o teste). Testar cartografia regional e transferência manual em dois dispositivos.
+2. Após aprovação, Fase 12 — QA final, correções, compatibilidade e avaliação de hospedagem HTTPS elegível com custo zero. Não criar conta ou cadastrar serviço restrito. Nuvem/autenticação seguem pendentes.
 
 ## Checklist de fases
 
@@ -147,7 +146,7 @@
 - [ ] Fase 8 — rotas e mapas offline (offline aparentemente não funcionou; correção adiada a pedido do proprietário)
 - [x] Fase 9 — controles (controle e teclado virtual aprovados pelo proprietário; testes físicos adicionais continuam no QA final)
 - [ ] Fase 10 — núcleo de transferência manual implementado; autenticação e nuvem pendentes
-- [ ] Fase 11 — PWA e gestão de dados
+- [ ] Fase 11 — PWA e gestão de dados (implementada, teste físico/aceite pendente)
 - [ ] Fase 12 — QA final e implantação
 
 ## Registro de sessões (atualizar sempre; manter curto)
@@ -174,7 +173,15 @@
 - Verificação: 132 testes em 27 arquivos, tipagem, lint, Prettier e build; aviso de tamanho de bundles não bloqueante. Testes automatizados para retorno entre dois dispositivos simulados, conflito, edição/exclusão, reimportação, quota, versão concorrente, senha inválida, integridade criptográfica e UI com confirmação. Chromium local não iniciou (executável indisponível); não houve teste em dois aparelhos físicos nem serviço externo.
 - A fase 8 offline continua sem confirmação. Retenção efetiva e PWA instalável seguem pendentes; a fase 11 deve incluir expiração também das bases e operações que guardem snapshots antigos. Mapas offline e hospedagem devem ser reavaliados antes da 1.0.
 
+### Fase 11 — PWA e gestão de dados (18/12/2026)
+
+- Manifesto, ícones próprios 192/512, registro Service Worker apenas no build, precache versionado por SHA-256 e integridade de cada arquivo incluindo chunks lazy e worker cartográfico. Cache da versão atual serve todas as rotas SPA; espera término de janelas antigas para atualizar, sem skipWaiting. Não intercepta serviços/mapas externos, POST ou Range. Indicadores de rede, instalação, integridade do cache e atualização em Ajustes; pedido opcional de armazenamento persistente.
+- Backup JSON manual v1, limite 5 MiB, sem criptografia, prévia de contagem e confirmação, leitura/schema/referências validados. Restauração atômica comparando envelope bruto, inclusive recuperação de corrupção; nunca sobrescreve versão futura ou estado alterado após prévia. Não contém mapas, remapeamentos separados, GPS ao vivo, senha, fila ou bases. Sem backups automáticos.
+- Retenção 90 dias dos eventos históricos e ocorrências encerradas/concluídas; 30 dias na lixeira. Mantém modelos, missões únicas, pendências, locais e categorias atuais. Campo opcional geradaAte impede regeneração de ocorrências purgadas. Quando houver conteúdo expirado no domínio, bases ou fila, compacta e invalida bases na mesma transação; bloqueia arquivos sem ancestral mesmo se o domínio ficar vazio. Sem ACK fictício; restauração consciente para rebase se necessário. Não apaga backups exportados.
+- Diagnóstico local limitado a código e instante, sem telemetria; mantém 20 registros. Quota/concorrência tratadas sem sobrescrever última versão válida. Sem região ativa e sem conexão, mapa não tenta carregar provedor; restantes telas funcionam.
+- Validação: 143 testes Vitest em 31 arquivos + 2 testes Node do Service Worker simulado, tipagem, lint, Prettier, build aprovado (aviso de bundles grandes). Executável Chromium ausente; instalação/fechamento offline reais, WebGL/OPFS, navegador móvel, hardware e sincronização real não validados. Dependências da Fase 10, sem novos pacotes; npm ci offline não foi possível por cache incompleto. A fonte regional e nuvem permanecem pendentes. Nenhum envio de dados.
+
 ### Handoff da última sessão
 
-- Última tarefa: Fase 10 parcial. Fases 1–7 e controle/teclado virtual da Fase 9 aprovados; Fase 8 offline aberta.
-- Próxima tarefa: após aprovação, Fase 11 PWA instalável, cache do app shell, gestão de dados, retenção e backup. A hospedagem e sincronização automática a avaliar; não configurar serviços externos restritos.
+- Última tarefa: Fase 11 implementada, aguardando validação física e aprovação.
+- Próximo: Fase 12 QA e avaliação de hospedagem HTTPS/custo zero; resolver pendências 8 e 10. Preservar app funcional local, não configurar serviço restrito.
