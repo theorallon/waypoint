@@ -1,6 +1,6 @@
 # Roadmap incremental — WAYPOINT 1.0
 
-Nenhuma fase de implementação concluída ainda. Conceito, planejamento e protótipo conceitual foram aprovados. O status real fica em PROGRESSO.md. Este roteiro permite sessões pequenas e alternância de IA; cada fase tem subentregas e critérios objetivos. Não gerar todo o projeto em um prompt nem acumular dependências sem necessidade.
+A implementação avançou até a candidata 1.0.0-rc.1. A aceitação física e a implantação ainda estão pendentes. Conceito, planejamento e protótipo conceitual foram aprovados. O status real fica em PROGRESSO.md. Este roteiro permite sessões pequenas e alternância de IA; cada fase tem subentregas e critérios objetivos. Não gerar todo o projeto em um prompt nem acumular dependências sem necessidade.
 
 ## Fase 0 — preparação e redução de riscos
 
@@ -112,9 +112,9 @@ Saída: PWA instalável, dados sobrevivem a fechamento, backup recuperável, his
 ## Fase 12 — QA final e implantação
 
 - [ ] Rodar matriz de testes, lint/typecheck/build/Vitest/Playwright, testes de integração e manuais; testar regressão, acessibilidade, fluxo real e falhas.
-- [ ] Rever termos/quotas/custos de Firebase, MapTiler, roteador e fonte regional. Custo zero obrigatório.
-- [ ] Configurar Firebase Hosting Spark e subdomínio gratuito após autorização. Publicar regras antes de dados, não expor registro privado.
-- [ ] Entregar README atualizado, comandos, limitações, lista de validações manuais, procedimento de backup e manutenção.
+- [x] Rever termos/quotas/custos e alternativas de hospedagem e as fontes cartográficas ativas. Custo zero obrigatório; ver HOSPEDAGEM.md.
+- [ ] Implantação HTTPS ainda não autorizada/validada. Firebase bloqueado; avaliar alternativa estática e solução de nuvem compatíveis com privacidade e custo zero.
+- [x] Entregar README atualizado, comandos, limitações, lista de validações manuais, procedimento de backup e manutenção (QA_FASE12.md).
 - [ ] Somente com aceitação do proprietário, marcar WAYPOINT 1.0 concluído. Gamificação, skins, imagens, favoritos, vibração e expansão calendário ficam fora.
 
 ## Gestão de sessões com limite de IA

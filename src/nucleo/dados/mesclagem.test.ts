@@ -3,6 +3,8 @@ import { dadosVazios } from './contratos';
 import {
   criarExemplo,
   ID_MISSAO,
+  ID_RECORRENCIA,
+  INSTANTE,
   ID_CATEGORIA,
   armazenamentoFalso,
   travaFalsa,
@@ -142,4 +144,27 @@ test('checkpoint e importação são transações locais; fila anterior é prese
 test('comparação ignora ordem das propriedades e preserva distinção entre remoção e null', () => {
   expect(iguais({ a: 1, b: 2 }, { b: 2, a: 1 })).toBe(true);
   expect(iguais({ a: null }, {})).toBe(false);
+});
+
+test('cursores concorrentes de retenção convergem para a data mais avançada', () => {
+  const base = exemplo();
+  base.missoes[ID_MISSAO]!.recorrenciaId = ID_RECORRENCIA;
+  base.missoes[ID_MISSAO]!.dataInicio = '2026-01-01';
+  base.recorrencias[ID_RECORRENCIA] = {
+    id: ID_RECORRENCIA,
+    missaoId: ID_MISSAO,
+    dataInicio: '2026-01-01',
+    tipo: 'diaria',
+    criadaEm: INSTANTE,
+    atualizadaEm: INSTANTE,
+    revisao: 1,
+    geradaAte: '2026-01-01',
+  };
+  const a = structuredClone(base),
+    b = structuredClone(base);
+  a.recorrencias[ID_RECORRENCIA]!.geradaAte = '2026-02-01';
+  b.recorrencias[ID_RECORRENCIA]!.geradaAte = '2026-03-01';
+  const r = mesclarDados(base, a, b);
+  expect(r.conflitos).toHaveLength(0);
+  expect(r.dados?.recorrencias[ID_RECORRENCIA]?.geradaAte).toBe('2026-03-01');
 });

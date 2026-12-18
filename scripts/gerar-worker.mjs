@@ -3,6 +3,9 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const diretorio = 'dist';
+// Fallback para hospedagem estática na raiz, sem servidor de aplicação.
+writeFileSync(join(diretorio, '404.html'), readFileSync(join(diretorio, 'index.html')));
+writeFileSync(join(diretorio, '.nojekyll'), '');
 function listar(pasta) {
   return readdirSync(pasta, { withFileTypes: true }).flatMap((item) => {
     const caminho = join(pasta, item.name);
@@ -10,7 +13,7 @@ function listar(pasta) {
   });
 }
 const arquivos = listar(diretorio)
-  .filter((p) => !p.endsWith('sw.js') && !p.endsWith('.map'))
+  .filter((p) => !p.endsWith('sw.js') && !p.endsWith('.map') && !p.endsWith('.nojekyll'))
   .sort();
 const hash = createHash('sha256');
 hash.update(readFileSync(new URL(import.meta.url)));
@@ -32,11 +35,13 @@ const CACHE = PREFIXO + '${hash.digest('hex').slice(0, 24)}';
 const ARQUIVOS = ${JSON.stringify(urls)};
 const INTEGRIDADES = ${JSON.stringify(integridades)};
 const permitidos = new Set(ARQUIVOS);
+const rotas = new Set(['/', '/missoes', '/calendario', '/locais', '/ajustes', '/index.html']);
+const carregarPacote = (cache) => cache.addAll(ARQUIVOS.map((url) => new Request(url, { cache: 'reload', credentials: 'same-origin', integrity: INTEGRIDADES[url] })));
 self.addEventListener('install', (evento) => {
   evento.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     try {
-      await cache.addAll(ARQUIVOS.map((url) => new Request(url, { cache: 'reload', credentials: 'same-origin', integrity: INTEGRIDADES[url] })));
+      await carregarPacote(cache);
     } catch (erro) {
       await caches.delete(CACHE);
       throw erro;
@@ -55,7 +60,7 @@ self.addEventListener('fetch', (evento) => {
   const req = evento.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin || req.headers.has('range')) return;
-  if (req.mode === 'navigate') {
+  if (req.mode === 'navigate' && rotas.has(url.pathname.endsWith('/') && url.pathname !== '/' ? url.pathname.slice(0, -1) : url.pathname)) {
     evento.respondWith((async () => {
       const cache = await caches.open(CACHE);
       return (await cache.match('/index.html')) || fetch(req);
@@ -69,10 +74,11 @@ self.addEventListener('fetch', (evento) => {
 });
 self.addEventListener('message', (evento) => {
   // Verifica TODOS os arquivos; não confundir worker ativo com cache intacto.
-  if (evento.data !== 'VERIFICAR_CACHE' || !evento.ports[0]) return;
+  if (!['VERIFICAR_CACHE', 'REPARAR_CACHE'].includes(evento.data) || !evento.ports[0]) return;
   evento.waitUntil((async () => {
     try {
       const cache = await caches.open(CACHE);
+      if (evento.data === 'REPARAR_CACHE') await carregarPacote(cache);
       const respostas = await Promise.all(ARQUIVOS.map((url) => cache.match(url)));
       evento.ports[0].postMessage(respostas.every(Boolean));
     } catch {

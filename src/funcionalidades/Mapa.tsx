@@ -15,7 +15,13 @@ import { PainelRota } from './mapa/PainelRota';
 import type { Rota } from './mapa/rotas';
 import { GerenciarRegioes } from './mapa/GerenciarRegioes';
 import { usePWA } from './pwa/PWA';
-import { ativarRegiao, listarRegioes, regiaoAtivaId, type Regiao } from './mapa/offline';
+import {
+  ativarRegiao,
+  listarRegioes,
+  regiaoAtivaId,
+  verificarRegiao,
+  type Regiao,
+} from './mapa/offline';
 
 const Cartografia = lazy(() => import('./mapa/MapaCartografico'));
 type Foco = { pontos: Coordenadas[]; indice: number };
@@ -69,6 +75,22 @@ export function Mapa() {
     }
   };
   const regiao = regioes.find((r) => r.id === ativa);
+  const [validacaoRegiao, setValidacaoRegiao] = useState<{ regiao: Regiao; ok: boolean }>();
+  useEffect(() => {
+    if (!regiao) return;
+    let vivo = true;
+    void verificarRegiao(regiao).then(
+      (ok) => {
+        if (vivo) setValidacaoRegiao({ regiao, ok });
+      },
+      () => {
+        if (vivo) setValidacaoRegiao({ regiao, ok: false });
+      },
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [regiao]);
   const [localId, setLocalId] = useState<string>();
   const [ponto, setPonto] = useState<PontoCartografico>();
   const [foco, setFoco] = useState<Foco>();
@@ -120,11 +142,17 @@ export function Mapa() {
           </div>
         }
       >
-        {carregandoRegioes && (ativa || !online) ? (
+        {(carregandoRegioes && (ativa || !online)) ||
+        (regiao && validacaoRegiao?.regiao !== regiao) ? (
           <div className={estilos.aviso}>Carregando região offline…</div>
         ) : ativa && !regiao ? (
           <div className={estilos.aviso}>
             Região offline indisponível. Escolha outra região ou volte ao mapa online.
+          </div>
+        ) : regiao && !validacaoRegiao?.ok ? (
+          <div className={estilos.aviso} role="alert">
+            Região offline incompleta. Em Gerenciar regiões, remova-a e baixe novamente. Suas
+            missões e locais estão preservados.
           </div>
         ) : !online && !regiao ? (
           <div className={estilos.aviso} role="status">
@@ -313,7 +341,7 @@ export function Mapa() {
               </Botao>
               {gerenciar && (
                 <GerenciarRegioes
-                  centro={local?.coordenadas ?? ponto}
+                  centro={local?.coordenadas ?? ponto ?? casa?.coordenadas}
                   regioes={regioes}
                   ativa={ativa}
                   aoAtivar={selecionarRegiao}

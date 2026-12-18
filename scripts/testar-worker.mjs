@@ -7,6 +7,7 @@ import { runInNewContext } from 'node:vm';
 const codigo = readFileSync('dist/sw.js', 'utf8');
 // Simulador restrito das APIs do worker; não substitui um navegador físico.
 function ambiente({ falhar = false } = {}) {
+  let falharAgora = falhar;
   const eventos = new Map();
   const armazenados = new Map([
     ['outro-app', new Map()],
@@ -23,7 +24,7 @@ function ambiente({ falhar = false } = {}) {
       const mapa = armazenados.get(n);
       return {
         async addAll(reqs) {
-          if (falhar) throw Error('rede interrompida');
+          if (falharAgora) throw Error('rede interrompida');
           const preparados = reqs.map((req) => {
             const p = chave(req);
             assert.ok(existsSync('dist' + p), p + ' deve existir no build');
@@ -85,7 +86,15 @@ function ambiente({ falhar = false } = {}) {
     headers: new Headers(),
     ...extra,
   });
-  return { armazenados, request, disparar, reivindicou: () => reivindicou };
+  return {
+    armazenados,
+    request,
+    disparar,
+    reivindicou: () => reivindicou,
+    falhar: (v) => {
+      falharAgora = v;
+    },
+  };
 }
 test('build completo: shell cacheado e navegação offline, sem cache remoto', async () => {
   const a = ambiente();
@@ -158,4 +167,39 @@ test('instalação interrompida não ativa nova versão nem apaga cache anterior
   await assert.rejects(a.disparar('install'), /rede interrompida/);
   assert.equal(a.reivindicou(), false);
   assert.deepEqual([...a.armazenados.keys()], ['outro-app', 'waypoint-shell-antigo']);
+});
+
+test('recupera cache incompleto sem apagar outros arquivos ou aceitar versão diferente', async () => {
+  const a = ambiente();
+  await a.disparar('install');
+  const cache = [...a.armazenados].find(
+    ([n]) => n.startsWith('waypoint-shell-') && n !== 'waypoint-shell-antigo',
+  )[1];
+  cache.delete('/index.html');
+  const outros = cache.size;
+  let ok;
+  const mensagem = {
+    data: 'REPARAR_CACHE',
+    ports: [
+      {
+        postMessage: (v) => {
+          ok = v;
+        },
+      },
+    ],
+  };
+  a.falhar(true);
+  await a.disparar('message', mensagem);
+  assert.equal(ok, false);
+  assert.equal(cache.size, outros);
+  a.falhar(false);
+  await a.disparar('message', mensagem);
+  assert.equal(ok, true);
+  assert.deepEqual(cache.get('/index.html'), cache.get('/404.html'));
+  assert.ok(existsSync('dist/.nojekyll'));
+  assert.equal(await a.disparar('fetch', { request: a.request('/outro-projeto/') }), undefined);
+  assert.equal(
+    await a.disparar('fetch', { request: a.request('/missoes/') }),
+    cache.get('/index.html'),
+  );
 });

@@ -8,6 +8,7 @@ import {
   baixarRegiao,
   enumerarTiles,
   removerRegiao,
+  verificarRegiao,
   urlArquivoValida,
   type Regiao,
 } from './offline';
@@ -28,7 +29,7 @@ export function GerenciarRegioes({
   erro?: string;
 }) {
   const [nome, setNome] = useState('');
-  const [raio, setRaio] = useState('3');
+  const [raio, setRaio] = useState('1');
   const [zoom, setZoom] = useState('14');
   const [url, setUrl] = useState('');
   const [arquivo, setArquivo] = useState<File>();
@@ -84,18 +85,35 @@ export function GerenciarRegioes({
         setMensagem('Região salva: ' + regiao.nome + '. Selecione Usar offline.');
         await aoAtualizar();
       }
-    } catch {
+    } catch (e) {
       if (vivo.current)
         setMensagem(
           control.signal.aborted
             ? 'Download cancelado.'
-            : 'Não foi possível salvar a região. Confira arquivo, tamanho, conexão e espaço disponível.',
+            : e instanceof DOMException && e.name === 'QuotaExceededError'
+              ? 'Sem espaço suficiente para concluir a região.'
+              : 'Não foi possível salvar a região. Confira se o arquivo oficial cobre a área e o zoom, se a conexão permite leitura parcial (Range/CORS) e se há espaço disponível.',
         );
     } finally {
       if (vivo.current) {
         setOcupado(false);
         setProgresso(undefined);
       }
+    }
+  }
+  async function conferir(r: Regiao) {
+    setOcupado(true);
+    setMensagem('Verificando os arquivos locais…');
+    try {
+      setMensagem(
+        (await verificarRegiao(r))
+          ? 'Região íntegra: todos os arquivos e o tamanho esperado estão presentes. Use offline e confira a cartografia sem rede.'
+          : 'Região incompleta ou corrompida. Remova-a e baixe novamente; suas missões e locais serão preservados.',
+      );
+    } catch {
+      setMensagem('Não foi possível verificar a região.');
+    } finally {
+      setOcupado(false);
     }
   }
   async function excluir(id: string) {
@@ -140,6 +158,9 @@ export function GerenciarRegioes({
           <Botao disabled={ocupado} selecionado={ativa === r.id} onClick={() => aoAtivar(r.id)}>
             {ativa === r.id ? 'Região offline ativa' : 'Usar offline'}
           </Botao>
+          <Botao disabled={ocupado} onClick={() => void conferir(r)}>
+            Verificar região
+          </Botao>
           {remocao === r.id ? (
             <>
               <span>Remover somente os mapas desta região?</span>
@@ -161,6 +182,7 @@ export function GerenciarRegioes({
           <p>Selecione um ponto, local ou centro no mapa para delimitar a região.</p>
         ) : (
           <div style={{ display: 'grid', gap: '0.5rem' }}>
+            <p>Centro: ponto/local selecionado ou Casa cadastrada, se não houver seleção.</p>
             <CampoTexto
               rotulo="Nome da região"
               value={nome}
@@ -263,8 +285,7 @@ export function GerenciarRegioes({
       {mensagem && <p role="status">{mensagem}</p>}
       <small>
         Mapas locais não são sincronizados. Estilo offline simplificado, sem nomes de ruas; os
-        locais cadastrados mantêm seus nomes. A reabertura completa do aplicativo sem internet será
-        testada na fase PWA.
+        locais cadastrados mantêm seus nomes. Teste a reabertura completa com o cache PWA preparado.
       </small>
     </div>
   );

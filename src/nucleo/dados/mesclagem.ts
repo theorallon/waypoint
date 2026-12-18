@@ -81,6 +81,12 @@ function semMetadados(v: Record<string, unknown>) {
 export function mesclarDados(base: Dados, local: Dados, recebido: Dados, escolhas: Escolhas = {}) {
   const conflitos: Conflito[] = [];
   function juntar(a: unknown, l: unknown, r: unknown, caminho: string[]): unknown {
+    if (caminho.length === 3 && caminho[0] === 'recorrencias' && caminho[2] === 'geradaAte') {
+      return [a, l, r]
+        .filter((v): v is string => typeof v === 'string')
+        .sort()
+        .at(-1);
+    }
     if (iguais(l, r)) return l;
     if (iguais(a, l)) return r;
     if (iguais(a, r)) return l;

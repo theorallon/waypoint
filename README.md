@@ -1,8 +1,14 @@
 # WAYPOINT
 
-Aplicativo pessoal de organização da rotina por missões georreferenciadas. Especificação inicial 1.0 — 17/12/2026.
+Aplicativo pessoal de organização da rotina por missões georreferenciadas. Versão candidata 1.0.0-rc.1 — 18/12/2026.
 
 O projeto possui fundação, interface, núcleo local e **missões, locais, categorias, recorrências, calendário mensal, mapa real online, GPS opcional, rotas, regiões offline (pendência Fase 8) e controles/teclado virtual (Fase 9, funcionamento confirmado pelo proprietário) e transferência manual criptografada (Fase 10 parcial)**. Dados em JSON no LocalStorage; cartografia regional em OPFS. Fase 11: PWA instalável, cache de abertura offline, backup manual, retenção e diagnóstico local implementados; testes em aparelhos reais pendentes. Sincronização automática em nuvem e hospedagem ainda pendentes. Estado detalhado em [PROGRESSO.md](docs/PROGRESSO.md).
+
+## Fase 12 — candidata à v1.0
+
+A revisão inclui reparo do cache offline, diagnóstico regional e proteção adicional na transferência. Consulte [QA_FASE12.md](docs/QA_FASE12.md) para validar os dispositivos e [HOSPEDAGEM.md](docs/HOSPEDAGEM.md) para a decisão de implantação. Ainda não há sync automática ou hospedagem publicada; mapa offline/instalação real pendentes.
+
+**Para validar a PWA**, depois de `npm.cmd run verificar`, use `npm.cmd run preview -- --port 5173 --strictPort` (Linux: npm). Abra a origem antiga http://localhost:5173. Não teste abertura offline com o Vite dev.
 
 ## Como rodar
 
@@ -70,7 +76,7 @@ No PowerShell do Windows, se a execução de `npm.ps1` estiver bloqueada, utiliz
 4. Clique em **Usar offline**. Com a página já aberta, desconecte a internet (mantenha o Vite local em execução durante este teste). O estilo próprio, simplificado e sem nomes de ruas, deve mostrar a geografia, vias, edifícios, água e os marcadores pessoais. A área limita a câmera; não há fallback automático para rede. Teste a criação e conclusão de missão. Rotas novas ficam indisponíveis no modo offline.
 5. Reconecte a internet, teste Voltar ao mapa online, reaplique a região e remova apenas a região. Locais/missões devem permanecer. Teste cancelamento antes da conclusão; região parcial não deve aparecer.
 6. Limites de proteção: até 1000 tiles / 50 MiB por região, 8 regiões por navegador, leitura parcial sequencial, sem download em massa dos servidores de tiles online. OPFS exige HTTPS/localhost e suporte do navegador. O mapa offline fica por dispositivo, não no JSON das missões, GitHub ou Firebase. Limpar dados do site pode apagá-lo.
-7. A cartografia e as rotas ainda precisam de teste real no navegador. A reabertura completa com aplicativo fechado e sem rede depende do service worker da Fase 11; o modo offline desta entrega pressupõe app já carregado. Se o download direto falhar por CORS ou indisponibilidade, pode-se usar o CLI oficial Protomaps para extrair região e importar o arquivo; não contorne as restrições do provedor.
+7. A cartografia e as rotas ainda precisam de teste real no navegador. A reabertura completa com aplicativo fechado e sem rede usa o service worker de produção (Fase 11); teste com o procedimento da Fase 12. Se o download direto falhar por CORS ou indisponibilidade, pode-se usar o CLI oficial Protomaps para extrair região e importar o arquivo; não contorne as restrições do provedor.
 
 Fontes: [VersaTiles — termos](https://versatiles.org/terms/), [Protomaps — recorte de arquivo](https://docs.protomaps.com/guide/getting-started), [FOSSGIS — uso e privacidade](https://routing.openstreetmap.de/about.html).
 
@@ -155,7 +161,7 @@ Use `PROMPT_RETOMADA.md`. A fonte de verdade será o estado real dos arquivos, G
 4. Para testar mapa offline, volte à rede e siga a seção de regiões da Fase 8. Depois de baixar/selecionar a região, repita o teste de reabertura sem rede. Sem região ativa, o app mostra aviso e permite selecionar uma região previamente salva. Busca e rotas novas dependem da rede; o Service Worker não baixa nem faz cache de tiles externos.
 5. Para atualizar, gere um novo build com o servidor preview disponível. Se Ajustes indicar nova versão preparada, salve os formulários, feche todas as janelas antigas e reabra. Sem atualização forçada nem exclusão de dados pessoais. Se o cache for removido pelo navegador, prepare novamente online. Em caso de falha persistente, use as ferramentas do navegador para desregistrar somente o Service Worker e reabrir online; não limpe o LocalStorage.
 6. Ao voltar ao modo dev, use uma porta de desenvolvimento distinta (não compartilha o mesmo LocalStorage) ou desregistre apenas o Service Worker na origem original e feche todas as janelas antes de iniciar Vite dev. Nunca limpe os dados do site para atualizar.
-7. Celular: o acesso por IP local HTTP não satisfaz o contexto seguro de PWA/Web Locks/GPS. É necessário disponibilizar o build numa origem HTTPS compatível, ou localhost no próprio aparelho. A hospedagem gratuita elegível ainda será avaliada na fase 12; não há link público nesta entrega.
+7. Celular: o acesso por IP local HTTP não satisfaz o contexto seguro de PWA/Web Locks/GPS. É necessário disponibilizar o build numa origem HTTPS compatível, ou localhost no próprio aparelho. A avaliação de hospedagem da Fase 12 está em docs/HOSPEDAGEM.md; não há link público nesta entrega.
 
 ### Backup e retenção
 

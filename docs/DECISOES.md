@@ -128,3 +128,10 @@ Ao tomar nova decisão, registrar data, descrição, motivação, impacto em req
 ## Registro provisório da implementação (Fase 10)
 
 A autenticação, hospedagem e sincronização Firebase estavam aprovadas no planejamento, mas permanecem bloqueadas nesta implementação: os termos dos serviços remetem à necessidade de capacidade legal para contratar. A alternativa entregue, pendente de validação pelo proprietário, é transferência manual criptografada e mesclagem local por arquivo, sem provedor externo. Não substitui silenciosamente o requisito de sincronização automática e não implica autorização para configurar contas, cobrança ou implantação.
+
+
+## Fase 12 — candidata 1.0.0-rc.1
+
+- Versão candidata, não aceite definitivo. Manter interface e escopo; nenhuma migração de domínio.
+- Reparo do cache somente com ação explícita e hashes do pacote atual; validação estrutural/tamanho das regiões antes da exibição e diagnóstico manual. Raio inicial 1 km, Casa apenas como centro alternativo confirmado pelo formulário; sem requisições automáticas.
+- Hospedagem estática em origem dedicada avaliada; GitHub Pages é opção somente se proprietário aceitar frontend público e elegibilidade, sem tornar código-fonte privado público. Nenhuma publicação, autenticação, assinatura ou conta nova. Firebase e sync automática permanecem pendentes.

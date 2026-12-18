@@ -124,6 +124,16 @@ export function PainelSincronizacao() {
         setErro(salvo.mensagem);
         return;
       }
+      // Uma expiração pode ocorrer enquanto Web Crypto está processando. O rebase
+      // invalida a base; não disponibilize um arquivo que não pode ser conciliado depois.
+      if (
+        !salvo.valor.sincronizacaoManual?.bases.some(
+          (p) => p.id === preparado.transferencia.atual.id,
+        )
+      ) {
+        setErro('A retenção dos dados ocorreu durante a exportação. Gere o arquivo novamente.');
+        return;
+      }
       baixar(cifrado);
       fechar();
       setMensagem(

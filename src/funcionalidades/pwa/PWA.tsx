@@ -15,11 +15,12 @@ type EstadoPWA = {
   atualizacao: boolean;
   instalar: (() => Promise<void>) | null;
   verificar: () => Promise<void>;
+  reparar: () => Promise<boolean>;
   persistir: () => Promise<boolean>;
 };
 const ContextoPWA = createContext<EstadoPWA | null>(null);
 
-export function verificarCache(worker: ServiceWorker): Promise<boolean> {
+export function verificarCache(worker: ServiceWorker, reparar = false): Promise<boolean> {
   return new Promise((resolve) => {
     const canal = new MessageChannel();
     const finalizar = (ok: boolean) => {
@@ -27,10 +28,10 @@ export function verificarCache(worker: ServiceWorker): Promise<boolean> {
       canal.port1.close();
       resolve(ok);
     };
-    const timer = window.setTimeout(() => finalizar(false), 5000);
+    const timer = window.setTimeout(() => finalizar(false), reparar ? 60_000 : 5000);
     canal.port1.onmessage = (evento) => finalizar(evento.data === true);
     try {
-      worker.postMessage('VERIFICAR_CACHE', [canal.port2]);
+      worker.postMessage(reparar ? 'REPARAR_CACHE' : 'VERIFICAR_CACHE', [canal.port2]);
     } catch {
       finalizar(false);
     }
@@ -147,6 +148,14 @@ export function ProvedorPWA({ children }: { children: ReactNode }) {
         atualizacao,
         instalar,
         verificar,
+        reparar: async () => {
+          if (import.meta.env.DEV || !navigator.onLine) return false;
+          const worker = navigator.serviceWorker?.controller;
+          if (!worker) return false;
+          const ok = await verificarCache(worker, true);
+          setCache(ok ? 'pronto' : 'incompleto');
+          return ok;
+        },
         persistir: async () => {
           try {
             return Boolean(await navigator.storage?.persist?.());
@@ -171,12 +180,13 @@ const rotulos: Record<EstadoCache, string> = {
   indisponivel: 'Offline indisponível neste navegador',
   preparando: 'Preparando aplicativo offline…',
   pronto: 'Aplicativo preparado para abertura offline',
-  incompleto: 'Cache incompleto — abra novamente com internet',
+  incompleto: 'Cache incompleto — repare com internet',
   erro: 'Não foi possível preparar a abertura offline',
 };
 export function PainelPWA() {
   const pwa = usePWA();
   const [mensagem, setMensagem] = useState('');
+  const [reparando, setReparando] = useState(false);
   return (
     <>
       <Status texto={rotulos[pwa.cache]} tom={pwa.cache === 'pronto' ? 'sucesso' : 'alerta'} />
@@ -201,11 +211,31 @@ export function PainelPWA() {
         rotas externas exigem internet.
       </p>
       <Botao
-        disabled={pwa.cache === 'desenvolvimento' || pwa.cache === 'indisponivel'}
+        disabled={reparando || pwa.cache === 'desenvolvimento' || pwa.cache === 'indisponivel'}
         onClick={() => void pwa.verificar()}
       >
         Verificar cache offline
       </Botao>
+      {(pwa.cache === 'incompleto' || reparando) && (
+        <Botao
+          disabled={!pwa.online || reparando}
+          onClick={async () => {
+            setReparando(true);
+            setMensagem('');
+            try {
+              setMensagem(
+                (await pwa.reparar())
+                  ? 'Cache offline restaurado.'
+                  : 'Não foi possível reparar. Verifique a conexão ou feche todas as janelas para atualizar.',
+              );
+            } finally {
+              setReparando(false);
+            }
+          }}
+        >
+          {reparando ? 'Reparando cache…' : 'Reparar cache offline'}
+        </Botao>
+      )}
       <Botao
         onClick={async () =>
           setMensagem(

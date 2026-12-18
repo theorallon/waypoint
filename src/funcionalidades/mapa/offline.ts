@@ -154,6 +154,17 @@ export function fonteRemota(url: string, cancelar: AbortSignal): Source {
         await res.body?.cancel().catch(() => {});
         throw Error('Fonte não oferece leitura parcial segura.');
       }
+      const faixa = res.headers.get('Content-Range');
+      // Quando exposto por CORS, confirme que o servidor devolveu exatamente a faixa pedida.
+      if (
+        faixa &&
+        !new RegExp('^bytes ' + offset + '-' + (offset + length - 1) + '/(?:[0-9]+|\\*)$').test(
+          faixa,
+        )
+      ) {
+        await res.body?.cancel().catch(() => {});
+        throw Error('A fonte devolveu uma faixa diferente da solicitada.');
+      }
       // Não dependa do Content-Length exposto pelo CORS: também limite a leitura do corpo.
       const leitor = res.body?.getReader();
       if (!leitor) throw Error('Resposta sem conteúdo.');
@@ -174,7 +185,7 @@ export function fonteRemota(url: string, cancelar: AbortSignal): Source {
       } finally {
         leitor.releaseLock();
       }
-      if (!recebidos) throw Error('Resposta vazia.');
+      if (recebidos !== length) throw Error('Resposta parcial incompleta.');
       const data = bytes.buffer.slice(0, recebidos);
       total += data.byteLength;
       return { data, etag: res.headers.get('ETag') ?? undefined };
@@ -291,5 +302,26 @@ export async function lerTileOffline(id: string, t: Tile): Promise<ArrayBuffer> 
   } catch (e) {
     if (e instanceof DOMException && e.name === 'NotFoundError') return new ArrayBuffer(0);
     throw e;
+  }
+}
+
+/** Confere cobertura estrutural e tamanho de todos os arquivos locais, sem rede.
+ * Não certifica a geometria nem detecta alterações de conteúdo com o mesmo tamanho.
+ */
+export async function verificarRegiao(regiao: Regiao): Promise<boolean> {
+  const r = regiaoSchema.parse(regiao);
+  const tiles = enumerarTiles(r.limites, r.zoom);
+  if (tiles.length !== r.tiles) return false;
+  try {
+    const dir = await (await raiz()).getDirectoryHandle(r.id);
+    let bytes = 0;
+    for (const t of tiles) {
+      const f = await (await dir.getFileHandle(nomeTile(t))).getFile();
+      bytes += f.size;
+      if (bytes > r.bytes) return false;
+    }
+    return bytes === r.bytes && bytes > 0;
+  } catch {
+    return false;
   }
 }

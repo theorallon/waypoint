@@ -5,7 +5,7 @@
 **Etapa conceitual:** concluída.  
 **Planejamento técnico:** concluído como especificação, validações pendentes.  
 **Prototipagem visual:** rascunho demonstrativo aprovado na paleta revisada, design documentado; não conectado a serviços reais.  
-**Fase atual de desenvolvimento:** Fase 11 (PWA, backup, retenção e diagnóstico implementados; aprovação e testes físicos pendentes). Fases 8 e 10 permanecem parcialmente abertas.
+**Fase atual de desenvolvimento:** Fase 12 — candidata 1.0.0-rc.1, QA e correções. Fases 8, 10, 11 e implantação dependem de validação/decisões; sem aceite final.
 
 ## Entregue até agora
 
@@ -130,8 +130,8 @@
 
 ## Próxima entrega exata
 
-1. Validar instalação e abertura offline seguindo README (preview de produção com mesma origem e servidor parado durante o teste). Testar cartografia regional e transferência manual em dois dispositivos.
-2. Após aprovação, Fase 12 — QA final, correções, compatibilidade e avaliação de hospedagem HTTPS elegível com custo zero. Não criar conta ou cadastrar serviço restrito. Nuvem/autenticação seguem pendentes.
+1. Validar a RC no desktop com preview de produção na porta anterior, shell e mapa regional offline, backup e transferência entre perfis. Seguir docs/QA_FASE12.md.
+2. Decidir hospedagem HTTPS elegível/custo zero (docs/HOSPEDAGEM.md), privacidade do frontend e solução para autenticação/sync. Testar em notebook/celular; somente depois do aceite declarar 1.0 final.
 
 ## Checklist de fases
 
@@ -181,7 +181,13 @@
 - Diagnóstico local limitado a código e instante, sem telemetria; mantém 20 registros. Quota/concorrência tratadas sem sobrescrever última versão válida. Sem região ativa e sem conexão, mapa não tenta carregar provedor; restantes telas funcionam.
 - Validação: 143 testes Vitest em 31 arquivos + 2 testes Node do Service Worker simulado, tipagem, lint, Prettier, build aprovado (aviso de bundles grandes). Executável Chromium ausente; instalação/fechamento offline reais, WebGL/OPFS, navegador móvel, hardware e sincronização real não validados. Dependências da Fase 10, sem novos pacotes; npm ci offline não foi possível por cache incompleto. A fonte regional e nuvem permanecem pendentes. Nenhum envio de dados.
 
+### Fase 12 — revisão e candidata à versão final (18/12/2026)
+
+- Reparo explícito do cache com SRI, sem misturar versões; fallback de hospedagem estática e worker restrito a rotas conhecidas. Diagnóstico regional por presença e tamanho dos tiles, bloqueio de região incompleta antes de renderizar, raio padrão de 1 km e opção de usar Casa sem ponto selecionado. Range truncado ou divergente rejeitado. Correção de exportação quando retenção invalida uma base durante criptografia; mesclagem de cursores concorrentes. Dados existentes e identidade visual preservados.
+- Resultados automatizados: 146 testes Vitest em 31 arquivos e 3 testes Node do worker; tipagem, lint, formatação e build passaram. Aviso de tamanho de bundles não bloqueante. Reutilizadas as dependências exatas do lock anterior; nenhum pacote novo. Preview HTTP de produção conferido: raiz, quatro rotas SPA, worker e manifesto retornaram os arquivos esperados. Chromium local sem binário; não houve E2E real, teste de serviços externos, celular, WebGL ou OPFS físicos.
+- Revisão de fornecedores e alternativa estática documentadas; nenhuma conta, push ou publicação. R$ 0. Login/sync automática, mapa regional real, rota real, instalação e offline em aparelhos reais pendentes. QA_FASE12.md registra matriz e HOSPEDAGEM.md registra decisão em aberto.
+
 ### Handoff da última sessão
 
-- Última tarefa: Fase 11 implementada, aguardando validação física e aprovação.
-- Próximo: Fase 12 QA e avaliação de hospedagem HTTPS/custo zero; resolver pendências 8 e 10. Preservar app funcional local, não configurar serviço restrito.
+- Última tarefa: candidata 1.0.0-rc.1 entregue para QA do proprietário. Não declarar produção final.
+- Próximo: validar matriz QA, corrigir falhas relatadas e decidir origem HTTPS/privacidade e nuvem elegíveis. Preservar app local e custo zero.

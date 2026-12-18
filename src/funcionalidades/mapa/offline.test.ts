@@ -10,6 +10,7 @@ import {
   ativarRegiao,
   regiaoAtivaId,
   removerRegiao,
+  verificarRegiao,
 } from './offline';
 import { estiloOffline } from './estiloOffline';
 afterEach(() => vi.unstubAllGlobals());
@@ -206,4 +207,49 @@ test('cancelamento e gravação de manifesto somente após todos os tiles', asyn
     metadata.mockRestore();
     tile.mockRestore();
   }
+});
+
+test('rejeita respostas 206 truncadas e faixas trocadas', async () => {
+  const fetch = vi.fn(async () => new Response('a', { status: 206 }));
+  vi.stubGlobal('fetch', fetch);
+  const fonte = fonteRemota(
+    'https://build.protomaps.com/20261011.pmtiles',
+    new AbortController().signal,
+  );
+  await expect(fonte.getBytes(0, 2)).rejects.toThrow(/incompleta/);
+  fetch.mockResolvedValueOnce(
+    new Response('ab', { status: 206, headers: { 'Content-Range': 'bytes 2-3/200' } }),
+  );
+  await expect(fonte.getBytes(0, 2)).rejects.toThrow(/faixa diferente/);
+});
+test('diagnostica região incompleta e tamanho divergente sem fazer requisição externa', async () => {
+  const limites = areaRegional({ latitude: 1, longitude: 2 }, 1);
+  const tiles = enumerarTiles(limites, 12);
+  const arquivos = new Map(tiles.map((t) => [t.z + '-' + t.x + '-' + t.y + '.pbf', 3]));
+  const getFileHandle = vi.fn(async (nome: string) => {
+    if (!arquivos.has(nome)) throw new DOMException('', 'NotFoundError');
+    return { getFile: async () => ({ size: arquivos.get(nome) }) };
+  });
+  vi.stubGlobal('navigator', {
+    storage: {
+      getDirectory: async () => ({
+        getDirectoryHandle: async () => ({ getDirectoryHandle: async () => ({ getFileHandle }) }),
+      }),
+    },
+  });
+  const regiao = {
+    versao: 1 as const,
+    id: '12345678-1234-4123-8123-123456789abc',
+    nome: 'Ficticia',
+    limites,
+    zoom: 12,
+    bytes: tiles.length * 3,
+    tiles: tiles.length,
+    data: '2026-12-18',
+    arquivo: 'teste.pmtiles',
+  };
+  expect(await verificarRegiao(regiao)).toBe(true);
+  expect(await verificarRegiao({ ...regiao, bytes: regiao.bytes + 1 })).toBe(false);
+  arquivos.delete('0-0-0.pbf');
+  expect(await verificarRegiao(regiao)).toBe(false);
 });
