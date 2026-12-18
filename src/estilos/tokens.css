@@ -6,6 +6,7 @@
   --superficie-elevada: #352747;
   --selecao-fundo: #3d2a50;
   --borda: #56466b;
+  --borda-campo: color-mix(in srgb, var(--borda), var(--texto-secundario) 50%);
   --texto: #f8f5ff;
   --texto-secundario: #cdbce6;
   --destaque: #ff83cf;
