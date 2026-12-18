@@ -12,9 +12,17 @@ import type { Dados, Missao } from '../../nucleo/dados/contratos';
 import { DetalhesMissao } from './DetalhesMissao';
 import { FormularioMissao, opcoesVinculo } from './FormularioMissao';
 import { FILTROS, nomePrioridade, selecionarMissoes, situacao, type Filtro } from './regras';
+import {
+  buscarExibida,
+  ehOcorrencia,
+  ehSerie,
+  missoesNoDia,
+  modeloDe,
+} from '../recorrencias/regras';
+import { formatarData } from './regras';
 import estilos from './Missoes.module.css';
 
-type Editor = { anterior?: Missao; vinculoInicial?: string };
+type Editor = { anterior?: Missao; vinculoInicial?: string; diaInicial?: string };
 function EditorMissao({
   editor,
   dados,
@@ -24,7 +32,7 @@ function EditorMissao({
   editor: Editor | null;
   dados: Dados;
   aoFechar: () => void;
-  aoSalvar: (id: string) => void;
+  aoSalvar: (id: string, serie: boolean) => void;
 }) {
   const { ocupado } = useDadosAplicacao();
   return (
@@ -41,6 +49,7 @@ function EditorMissao({
           dados={dados}
           anterior={editor.anterior}
           vinculoInicial={editor.vinculoInicial}
+          diaInicial={editor.diaInicial}
           aoSalvar={aoSalvar}
         />
       )}
@@ -52,11 +61,17 @@ export function PainelMissoes({
   classeLista,
   classeDetalhe,
   contextoLocalId,
+  contextoDia,
+  contextoCategoriaLocalId,
+  aoSelecionarMissao,
 }: {
   sobreMapa?: boolean;
   classeLista?: string;
   classeDetalhe?: string;
   contextoLocalId?: string;
+  contextoDia?: string;
+  contextoCategoriaLocalId?: string;
+  aoSelecionarMissao?: (m: Missao) => void;
 }) {
   const { envelope, ocupado, falha } = useDadosAplicacao();
   const hoje = useHoje();
@@ -88,33 +103,52 @@ export function PainelMissoes({
   const dados = envelope.dados;
   const contextoLocal = contextoLocalId ? dados.locais[contextoLocalId] : undefined;
   const categoriaLocal = contextoLocal && dados.categoriasLocais[contextoLocal.categoriaId];
-  const itens = selecionarMissoes(
-    dados,
-    hoje,
-    sobreMapa ? 'Pendentes' : filtro,
-    sobreMapa ? '' : categoria,
-    sobreMapa ? '' : prioridade,
-    contextoLocal ? 'local:' + contextoLocal.id : sobreMapa ? '' : local,
+  const itensBase = contextoDia
+    ? missoesNoDia(dados, contextoDia, hoje)
+    : selecionarMissoes(
+        dados,
+        hoje,
+        sobreMapa ? 'Pendentes' : filtro,
+        sobreMapa ? '' : categoria,
+        sobreMapa ? '' : prioridade,
+        contextoLocal ? 'local:' + contextoLocal.id : sobreMapa ? '' : local,
+      );
+  const itens = (
+    sobreMapa
+      ? itensBase.filter((m) => !ehOcorrencia(m) || !m.dataInicio || m.dataInicio <= hoje)
+      : itensBase
+  ).filter(
+    (m) =>
+      !contextoCategoriaLocalId ||
+      (m.vinculo.tipo === 'categoriaLocal' &&
+        m.vinculo.categoriaLocalId === contextoCategoriaLocalId),
   );
   // Detalhe permanece disponível após conclusão mesmo que a missão saia do filtro do painel.
-  const selecionada = id ? dados.missoes[id] : undefined;
+  const selecionada = id ? buscarExibida(dados, id, hoje) : undefined;
   const mudarFiltro = (v: Filtro) => {
     setFiltro(v);
     setId(undefined);
   };
   const resumo = (m: Missao) => {
+    if (ehSerie(m)) return 'Série recorrente';
     const itens = Object.values(m.checklist);
     const progresso = itens.length
       ? ` · ${itens.filter((i) => i.concluido).length}/${itens.length}`
       : '';
-    return `${situacao(m, hoje)} · ${nomePrioridade[m.prioridade]}${progresso}`;
+    return `${situacao(m, hoje)} · ${nomePrioridade[m.prioridade]}${ehOcorrencia(m) && m.dataInicio ? ' · ' + formatarData(m.dataInicio) : ''}${progresso}`;
   };
   return (
     <>
       <div className={classeLista}>
         <Painel
           titulo={
-            contextoLocal ? 'Missões neste local' : sobreMapa ? 'Missões' : 'Todas as missões'
+            contextoDia
+              ? 'Missões de ' + formatarData(contextoDia)
+              : contextoLocal
+                ? 'Missões neste local'
+                : sobreMapa
+                  ? 'Missões'
+                  : 'Todas as missões'
           }
           recolhivel={sobreMapa}
         >
@@ -127,11 +161,16 @@ export function PainelMissoes({
                 onClick={() => {
                   origem.current = null;
                   setEditor({
-                    vinculoInicial: contextoLocal ? 'local:' + contextoLocal.id : undefined,
+                    vinculoInicial: contextoLocal
+                      ? 'local:' + contextoLocal.id
+                      : contextoCategoriaLocalId
+                        ? 'categoriaLocal:' + contextoCategoriaLocalId
+                        : undefined,
+                    diaInicial: contextoDia,
                   });
                 }}
               >
-                <Icone de={Plus} /> Nova missão
+                <Icone de={Plus} /> {contextoDia ? 'Nova missão neste dia' : 'Nova missão'}
               </Botao>
             )}
             {contextoLocal &&
@@ -147,7 +186,7 @@ export function PainelMissoes({
                   Nova missão da categoria
                 </Botao>
               )}
-            {!sobreMapa && (
+            {!sobreMapa && !contextoDia && (
               <>
                 <div className={estilos.acoes} role="group" aria-label="Filtros de situação">
                   {FILTROS.map((f) => (
@@ -206,20 +245,22 @@ export function PainelMissoes({
             <Lista
               itens={itens.map((m) => ({
                 id: m.id,
-                nome: m.titulo,
+                nome: contextoDia ? m.titulo + ' — ' + situacao(m, hoje) : m.titulo,
                 icone: (
                   <IconeCatalogo
                     icone={dados.categoriasMissoes[m.categoriaId]?.icone}
                     cor={dados.categoriasMissoes[m.categoriaId]?.cor}
                   />
                 ),
-                resumo: resumo(m),
+                resumo: contextoDia ? nomePrioridade[m.prioridade] : resumo(m),
                 detalhe: m.descricao ?? '',
               }))}
               escolhido={id}
               aoEscolher={(selecionado, botao) => {
                 origem.current = botao;
                 setId(selecionado);
+                const m = buscarExibida(dados, selecionado, hoje);
+                if (m) aoSelecionarMissao?.(m);
               }}
               textoVazio={sobreMapa ? 'Nenhuma missão pendente.' : 'Nenhuma missão neste filtro.'}
             />
@@ -232,7 +273,7 @@ export function PainelMissoes({
             key={selecionada.id}
             missao={selecionada}
             dados={dados}
-            aoEditar={() => setEditor({ anterior: structuredClone(selecionada) })}
+            aoEditar={() => setEditor({ anterior: structuredClone(modeloDe(dados, selecionada)) })}
             aoFechar={fecharDetalhes}
             aoExcluida={() => {
               setId(undefined);
@@ -245,10 +286,10 @@ export function PainelMissoes({
         editor={editor}
         dados={dados}
         aoFechar={() => setEditor(null)}
-        aoSalvar={(salvo) => {
+        aoSalvar={(salvo, serie) => {
           setEditor(null);
           if (!sobreMapa) {
-            setFiltro('Todas');
+            setFiltro(serie ? 'Séries' : 'Todas');
             setCategoria('');
             setPrioridade('');
             setLocal('');

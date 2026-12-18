@@ -83,3 +83,11 @@ Antes: registrar IDs de requisitos e critérios relevantes. Depois: executar scr
 - `app/Aplicativo.test.tsx`: criação de dois mercados, missão compartilhada e checklist único, ícone/cor de categoria personalizada, exclusão/restauração e arquivamento de Casa com missão pendente após escolha de destino.
 - Regressão automatizada: tipagem, lint, formatação, 69 testes e build. Bundle principal ultrapassa levemente 500 kB minificado (aviso não bloqueante). Nenhuma dependência nova.
 - QA manual ainda necessário: roteiro do README, responsividade 320/390/768/1366, navegação teclado/toque, Web Locks e persistência na origem anterior. Navegador real não estava executável nesta sessão; não declarar validação física.
+
+## Evidências Fase 6
+
+- `recorrencias/regras.test.ts`: 10 testes de dias inclusivos, independência por ocorrência, perda/reativação, semana e virada do ano, bissexto, projeção sem materialização futura, período único, edição sem apagar progresso, lixeira agrupada, lotes e recarga persistente.
+- `app/Aplicativo.test.tsx`: criar diária de 10 dias, concluir ocorrência no calendário, verificar próxima independente, navegar mês e criar pelo dia. Regressão das 69 verificações anteriores.
+- Verificação completa: tipagem, lint, formatação, 81 testes/14 arquivos e build. QA físico de layouts, navegação por teclado/controle e navegador mobile pendente. Build alerta tamanho do bundle, sem erro.
+
+- Os 10 testes de recorrência também passaram isoladamente com `TZ=America/Sao_Paulo` e `TZ=Pacific/Auckland`. São testes de fuso local distinto, não sincronização entre fusos.

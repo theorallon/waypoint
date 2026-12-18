@@ -104,6 +104,9 @@ test('recorrência precisa apontar à missão e ocorrência tem ID determinísti
     revisao: 1,
   };
   expect(esquemaDados.safeParse(dados).success).toBe(true);
+  dados.ocorrencias[chave]!.revisaoRegra = 2;
+  expect(esquemaDados.safeParse(dados).success).toBe(false);
+  dados.ocorrencias[chave]!.revisaoRegra = 1;
   dados.ocorrencias[chave]!.dataProgramada = '2026-12-21';
   expect(esquemaDados.safeParse(dados).success).toBe(false);
 });

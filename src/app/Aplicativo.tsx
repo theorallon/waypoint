@@ -9,6 +9,7 @@ import { DadosAplicacao, useDadosAplicacao } from '../estado/DadosAplicacao';
 import type { Repositorio } from '../nucleo/dados/repositorio';
 import { Botao } from '../componentes/Botao/Botao';
 import estilos from './Aplicativo.module.css';
+import { ProvedorGPS, rotuloGPS, useGPS } from '../estado/GPS';
 
 const ABAS = [
   { rota: '/', nome: 'Mapa', icone: Map, tela: <Mapa /> },
@@ -21,13 +22,16 @@ const ABAS = [
 export function Aplicativo({ repositorio }: { repositorio?: Repositorio }) {
   return (
     <DadosAplicacao repositorio={repositorio}>
-      <Estrutura />
+      <ProvedorGPS>
+        <Estrutura />
+      </ProvedorGPS>
     </DadosAplicacao>
   );
 }
 
 function Estrutura() {
   const { falha, ocupado, recarregar } = useDadosAplicacao();
+  const gps = useGPS();
   return (
     <div className={estilos.aplicativo}>
       <a className={estilos.pular} href="#conteudo">
@@ -36,7 +40,10 @@ function Estrutura() {
       <header className={estilos.cabecalho}>
         <span className={estilos.marca}>WAYPOINT</span>
         <span className={estilos.indicadores}>
-          <Status texto="GPS desligado" />
+          <Status
+            texto={rotuloGPS(gps.estado)}
+            tom={gps.estado === 'ativo' ? 'sucesso' : gps.estado === 'erro' ? 'alerta' : 'neutro'}
+          />
           <Status tom="alerta" texto={ocupado ? 'Salvando localmente…' : 'Sem sincronização'} />
         </span>
       </header>

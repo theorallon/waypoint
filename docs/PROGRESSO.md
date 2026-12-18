@@ -1,11 +1,11 @@
 # Checkpoint de desenvolvimento — WAYPOINT
 
-**Última atualização:** 17/12/2026  
-**Estado:** Fases 1–4 aprovadas pelo proprietário; Fase 5 implementada e verificada automaticamente, aguardando teste do proprietário. Missões, locais e categorias reais armazenados localmente; sem integrações externas.  
+**Última atualização:** 18/12/2026  
+**Estado:** Fases 1–6 aprovadas pelo proprietário; Fase 7: localização e cadastro confirmados pelo proprietário; correção de renderização entregue, aguardando QA do mapa real. Dados de domínio locais; cartografia online com provedor gratuito.  
 **Etapa conceitual:** concluída.  
 **Planejamento técnico:** concluído como especificação, validações pendentes.  
 **Prototipagem visual:** rascunho demonstrativo aprovado na paleta revisada, design documentado; não conectado a serviços reais.  
-**Fase atual de desenvolvimento:** Fase 5 (implementação entregue, aguardando validação). Spike 1 validado parcialmente; PWA offline pendente.
+**Fase atual de desenvolvimento:** Fase 7 (implementação entregue, aguardando validação física e online). Spike 1 validado parcialmente; PWA offline pendente.
 
 ## Entregue até agora
 
@@ -75,16 +75,45 @@
 - Mapas geográficos, GPS, captura de localização atual, interpretação de links e POIs não implementados, sem dados de localização de terceiros coletados. Sem favoritos ou mídia. Arquivamento manual de temporários e retenção física ficam sujeitos a revisão/purge na fase de gestão de dados.
 - Verificação: `npm run verificar` passou com 69 testes em 13 arquivos, incluindo testes de domínio e integração com jsdom. Build passou; aviso de chunk principal acima de 500 kB, otimização futura. QA visual real não executado: lançador Chromium estava presente, binário ausente.
 
+## Fase 6 — recorrências, calendário e centralização (18/12/2026)
+
+- Proprietário confirmou sucesso da Fase 5 e pediu centralização de telas sem mapa. Missões, Calendário, Locais e Ajustes centralizados com largura máxima responsiva; mapa conserva geometria e painel original. Sem imagens novas.
+- `src/funcionalidades/recorrencias/regras.ts`: regras diárias e por dias de semana, início/fim inclusivos (opcional para repetição aberta), geração determinística de ocorrências só até hoje, lotes de até 31 por reconciliação, projeção sem persistir futuras. Missão única por período usa início/prazo e não cria ocorrências.
+- `missoes/regras.ts` e formulários: atalho de 7/10/30 dias; política de ocorrência perdida por série; checklist e status próprios por ocorrência; eventos com IDs de série e ocorrência; reabertura conforme política. Filtro Séries para gestão e próxima ocorrência na lista geral; mapa apresenta ocorrências devidas, não previsões.
+- Editar série preserva checklists e estados materializados. Mudanças na agenda começam amanhã; partir de hoje, novas ocorrências usam o modelo atual. Metadados gerais são compartilhados, snapshots de eventos não mudam. Exclusão/restauração agrupam modelo, regra e ocorrências; restauração retoma agenda a partir de amanhã sem gerar dias na lixeira. Não editar isoladamente o título/prazo de ocorrência nem converter série em missão única em edição; criar nova quando necessário.
+- `calendario/Calendario.tsx`: navegação de meses, dia selecionável, contador e estados, criação contextual, detalhes e ações sobre os mesmos dados. Missões por período aparecem em todos os dias inclusivos. Sem datas/horários artificiais.
+- Reconciliação ao abrir/focar e mudança de data, sem servidor; datas interpretadas no fuso local e eventos UTC. LocalStorage/envelope v1 preservados, adição opcional `vigenteDesde` à regra, validação de referências e revisão das ocorrências. Sem dependências novas, sem serviços pagos.
+- Verificação: `npm run verificar` passou com 81 testes/14 arquivos, incluindo regressão da Fase 5, séries, calendário, integração e persistência. Os 10 de recorrência também passaram com fusos America/Sao_Paulo e Pacific/Auckland. Build com aviso não bloqueante de bundle >500 kB. QA real indisponível por binário Chromium ausente; mobile/controle ainda não testados. Retenção física e PWA offline fechada continuam nas fases respectivas.
+
 ## Ainda não executado
 
 - QA manual no navegador real de cada fluxo desta entrega, teclado/toque e Web Locks em todos os dispositivos; reabertura offline completa depende da Fase 11.
-- GPS, cartografia real, POIs, interpretação de links e posição atual, recorrências e calendário mensal completo, controle/remapeamento, Firebase Auth/RTDB/Hosting e sync, segurança de sessão, backups manuais e purge físico em 90/30 dias.
+- GPS, cartografia real, POIs, interpretação de links e posição atual, controle/remapeamento, Firebase Auth/RTDB/Hosting e sync, segurança de sessão, backups manuais e purge físico em 90/30 dias.
 - Sem integração externa, nenhuma publicação. Não usar dados importantes antes de avaliar o risco de armazenamento apenas local.
+
+## Fase 7 — mapa e GPS (18/12/2026)
+
+- Proprietário aprovou a Fase 6 e autorizou esta fase. Corrigido alinhamento vertical da tela Locais; demais telas centralizadas e missões no canto superior esquerdo do mapa.
+- MapLibre GL JS 6.22.0 fixado no lockfile; carregamento lazy da cartografia e worker do Vite. Mapa real vetorial, visão 2D, zoom, inclinação, rotação, retorno 2D, seleção de ponto e de centro. Não há mapa ilustrativo fingindo carregamento.
+- Proposta reversível: OpenFreeMap por padrão sem chave/conta/custo; MapTiler aprovado permanece selecionável com configuração pública gratuita autorizada via ambiente. Atribuição obrigatória preservada. O provedor de dados pode ter indisponibilidade ou mudar termos. Não foi criada chave nem conta, nem contratada infraestrutura. Não foi validada a franquia de uma conta MapTiler real.
+- Marcadores ativos com ícone/cor, contagem e filtro de categoria/pendentes; clicar filtra painel local. Missões vinculadas a categoria exibidas no mesmo checklist em locais compatíveis; POI OpenMapTiles reconhecido por classe + categoria pelo nome, sem cadastrar/duplicar. Selecionar missão centraliza o(s) local(is).
+- Seleção de ponto, captura pontual e interpretação de URLs HTTPS Google Maps com coordenadas explícitas nos dois cadastros. Confirmação manual; links encurtados sem coordenadas precisam de intervenção. Novo ponto de missão materializa local temporário + missão atomicamente, incluindo recorrências; sem mudança de versão do envelope.
+- GPS manual e desligado por padrão; estado visível e precisão aproximada, pausa ao ocultar, sem persistência de fix ou histórico. Centraliza e acompanha enquanto solicitado, pausa acompanhamento ao mover, retoma ao centralizar. A preferência de câmera manual sem GPS tem chave local separada. Requisições de tiles podem revelar a região visualizada. 
+- Busca local/POIs visíveis sem chave; endereço/estabelecimento remoto interno somente com chave MapTiler autorizada (resultados transitórios, consultados explicitamente), opção externa OpenStreetMap. Nominatim API pública não foi integrada por restrições de uso. Não automatiza buscas, não resolve URLs curtas remotamente.
+- Verificação: **93 testes em 17 arquivos**, tipagem, lint, Prettier e build aprovados. QA unitário/integração com GPS e cartografia simulados (regras e callbacks), falhas e dados anteriores. Tentativa E2E Chromium indisponível: executável real ausente no ambiente. Cartografia WebGL, serviço online e GPS físico precisam ser testados no PC/celular do proprietário. Build alerta sobre bundles grandes, mapa separado por lazy import; não há falha.
+- Não implementados: rota, mapa offline, suporte completo a controle, sync e PWA instalável. Mantidos no roadmap.
+
+### Correção da renderização — Fase 7 (18/12/2026)
+
+- Validação do proprietário: GPS obteve posição e o local salvo foi confirmado pelo próprio usuário como correto. O mapa permanecia em branco; a orientação de alterar CSS manualmente ainda não havia sido aplicada.
+- Causa provável verificada no CSS compilado: a classe global `.maplibregl-map` carregada junto ao módulo lazy define `position: relative` com a mesma especificidade da classe original de posicionamento absoluto; o contêiner poderia ficar sem altura. A correção separa o invólucro absoluto do elemento do motor, com largura/altura de 100%.
+- Ajuste automático de tamanho via ResizeObserver e requestAnimationFrame, reajuste manual e diagnóstico sem coordenadas/chaves (área, canvas, estilo, tiles, erros). Erro de carregamento não é apagado somente pelo evento idle. Limite de espera inicial e mensagem de contexto gráfico interrompido. Corrigida distribuição vertical excessiva dos painéis.
+- Testes adicionais com motor simulado: continuidade da área, reajuste após mudança de tamanho, liberação de recursos e erro que permanece visível. Validação do mapa real depende do teste do proprietário. Não avançar para Fase 8 ainda. Sem alteração de schema, dados locais, dependências ou serviços.
 
 ## Próxima entrega exata
 
-1. Proprietário: `npm.cmd ci`, `npm.cmd run verificar`, `npm.cmd run dev`; executar o roteiro de locais e categorias no README. Validar dados anteriores, Casa, dois mercados com checklist único, arquivamento e lixeira. Se aprovado, registrar checkpoint Git local.
-2. Fase 6 — recorrências e calendário: fechar as regras complementares e implementar diária/semanal com dias específicos, repetição por período e missão única em intervalo, ocorrências independentes, perda configurável, calendário mensal navegável, criação por data. Não antecipar mapa ou Firebase.
+1. Validar no Windows e celular conforme README: mapa real, zoom, seleção, marcadores, GPS, erro de permissão/rede, busca e persistência na mesma origem. Aprovar ou relatar pendências; fazer checkpoint Git local.
+2. Fase 8 — rotas e mapas offline: investigar fonte regional de arquivos permitidos e roteador interno gratuito antes de implementar. Não baixar tiles em massa de OpenFreeMap/MapTiler.
 
 ## Checklist de fases
 
@@ -93,9 +122,9 @@
 - [x] Fase 2 — identidade visual e navegação (aceita para avançar; testes físicos pendentes)
 - [x] Fase 3 — núcleo de dados local (aprovada pelo proprietário)
 - [x] Fase 4 — missões (aprovada pelo proprietário)
-- [ ] Fase 5 — locais e categorias (implementada; aguarda validação do proprietário)
-- [ ] Fase 6 — recorrências e calendário
-- [ ] Fase 7 — mapa e GPS
+- [x] Fase 5 — locais e categorias (aprovada pelo proprietário)
+- [x] Fase 6 — recorrências e calendário (aprovada pelo proprietário)
+- [ ] Fase 7 — mapa e GPS (implementada; aguarda QA real)
 - [ ] Fase 8 — rotas e mapas offline
 - [ ] Fase 9 — controles
 - [ ] Fase 10 — Firebase e sync
@@ -114,10 +143,13 @@
 | 17/12/2026 / Fase 3 | Contratos, envelope, repositório, Zustand, demonstração de persistência e ajustes de foco/status | `npm run verificar` ok (41 testes/11 arquivos); build ok | QA real de duas abas, Windows e mobile ainda pendente. |
 | 17/12/2026 / Fase 4 | Missões, checklist, histórico/lixeira, projeções mapa/calendário e estado real | `verificar` ok (58 testes/12 arquivos), build ok | Validação manual no Windows; Fase 5 após aprovação. |
 | 17/12/2026 / Fase 5 | Locais, categorias, Casa, vínculos contextuais, arquivamento, lixeira | `verificar` ok (69 testes/13 arquivos); build ok com aviso de bundle | QA do proprietário e Fase 6 após aprovação. |
+| 18/12/2026 / Fase 6 | Recorrências, período único, calendário mensal, centralização | `verificar` ok (81 testes/14 arquivos); build ok com aviso de bundle | QA proprietário, Fase 7 após aprovação. |
+
+| 18/12/2026 / Fase 7 | MapLibre, OpenFreeMap/MapTiler opcional, GPS, marcadores, captura/links, filtros | `verificar` ok (93 testes/17 arquivos); build com aviso de bundle | Validação WebGL/serviço/GPS real pelo proprietário; Fase 8 depois. |
 
 ### Handoff da última sessão
 
-- Última tarefa: Fase 5. Envelope versão 1 e namespace `local` preservados. A demonstração permanece isolada.
-- Arquivos principais: `src/funcionalidades/locais/`, `src/funcionalidades/missoes/`, `src/funcionalidades/Telas.tsx`, `src/componentes/Icone/IconeCatalogo.tsx`, `src/nucleo/dados/catalogoIcones.ts`, `src/nucleo/dados/repositorio.ts`.
-- Verificação: 69 testes e build aprovados no Linux; QA visual real indisponível. Não equivale a PWA instalada/reaberta offline.
-- Próxima ação: QA do proprietário e Fase 6 conforme ROADMAP.md. Preservar armazenamento existente e não antecipar integrações.
+- Última tarefa: Fase 7. Fases 1–6 aprovadas. Envelope e namespace local preservados; chave da câmera é preferência separada.
+- Arquivos: `src/funcionalidades/mapa/`, `src/funcionalidades/Mapa.tsx`, formulários de missão/local, `src/estado/GPS.tsx`, Ajustes e cabeçalho.
+- Verificação: 93 testes e build aprovados. QA físico e acesso online ainda pendentes. Provedor online por padrão OpenFreeMap, opção MapTiler com configuração gratuita existente autorizada.
+- Próximo passo: Fase 8 conforme ROADMAP, após validação. Não prometer download gratuito antes de validar fonte, licença, tamanho, armazenamento e roteamento.

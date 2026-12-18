@@ -5,7 +5,7 @@ import { criarEstadoDados } from './dadosLocais';
 import {
   contextoAtual,
   dataLocal,
-  podeExpirar,
+  precisaReconciliar,
   reconciliarPrazos,
 } from '../funcionalidades/missoes/regras';
 
@@ -40,12 +40,7 @@ export function DadosAplicacao({
     };
   }, []);
   useEffect(() => {
-    if (
-      envelope &&
-      !falha &&
-      !ocupado &&
-      Object.values(envelope.dados.missoes).some((m) => podeExpirar(m, hoje))
-    ) {
+    if (envelope && !falha && !ocupado && precisaReconciliar(envelope.dados, hoje)) {
       void alterar((dados) => {
         reconciliarPrazos(dados, { ...contextoAtual(), agora: new Date(agora) });
       });

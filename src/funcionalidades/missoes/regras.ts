@@ -4,10 +4,25 @@ import { z } from 'zod';
 import { ConflitoLocal, RegraLocal } from '../../nucleo/dados/repositorio';
 import {
   esquemaMissao,
+  esquemaRecorrencia,
+  esquemaOcorrencia,
+  type Recorrencia,
   type CategoriaMissao,
   type Dados,
   type Missao,
 } from '../../nucleo/dados/contratos';
+
+import {
+  atualizarOcorrencia,
+  deslocarDia,
+  ehOcorrencia,
+  ehSerie,
+  materializarDevidas,
+  projetarLista,
+  projetarOcorrencia,
+  proximasDevidas,
+  regraDaMissao,
+} from '../recorrencias/regras';
 
 export const dataLocal = (data = new Date()) => format(data, 'yyyy-MM-dd');
 export const dataDeslocada = (dias: number, data = new Date()) => dataLocal(addDays(data, dias));
@@ -64,6 +79,9 @@ export const esquemaEntrada = z
     vinculo: entradaVinculo,
     dataInicio: dataOpcional,
     dataPrazo: dataOpcional,
+    modalidade: z.enum(['unica', 'periodo', 'diaria', 'semanal']),
+    diasSemana: z.array(z.number().int().min(0).max(6)).max(7),
+    politicaOcorrenciaPerdida: z.enum(['manterPendente', 'registrarESeguir']),
     politicaAtraso: z.enum(['manterPendente', 'encerrarNaoRealizada']),
     itens: z
       .array(
@@ -82,6 +100,19 @@ export const esquemaEntrada = z
         message: 'O prazo deve ser igual ou posterior ao início.',
       });
     }
+    if (v.modalidade !== 'unica' && !v.dataInicio)
+      ctx.addIssue({ code: 'custom', path: ['dataInicio'], message: 'Informe a data de início.' });
+    if (v.modalidade === 'periodo' && !v.dataPrazo)
+      ctx.addIssue({ code: 'custom', path: ['dataPrazo'], message: 'Informe o fim do período.' });
+    if (
+      v.modalidade === 'semanal' &&
+      (!v.diasSemana.length || new Set(v.diasSemana).size !== v.diasSemana.length)
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['diasSemana'],
+        message: 'Escolha pelo menos um dia da semana, sem repetir.',
+      });
     const ids = v.itens.flatMap((i) => (i.registroId ? [i.registroId] : []));
     if (new Set(ids).size !== ids.length)
       ctx.addIssue({ code: 'custom', path: ['itens'], message: 'Itens duplicados.' });
@@ -89,7 +120,7 @@ export const esquemaEntrada = z
 export type EntradaMissao = z.infer<typeof esquemaEntrada>;
 export const itensOrdenados = (m: Missao) =>
   Object.entries(m.checklist).sort((a, b) => a[1].ordem - b[1].ordem);
-export function entradaPara(m?: Missao): EntradaMissao {
+export function entradaPara(m?: Missao, r?: Recorrencia): EntradaMissao {
   return {
     titulo: m?.titulo ?? '',
     descricao: m?.descricao ?? '',
@@ -101,8 +132,11 @@ export function entradaPara(m?: Missao): EntradaMissao {
         : m?.vinculo.tipo === 'categoriaLocal'
           ? `categoriaLocal:${m.vinculo.categoriaLocalId}`
           : 'nenhum',
-    dataInicio: m?.dataInicio ?? '',
-    dataPrazo: m?.dataPrazo ?? '',
+    dataInicio: r?.dataInicio ?? m?.dataInicio ?? '',
+    dataPrazo: r ? (r.dataFim ?? '') : (m?.dataPrazo ?? ''),
+    modalidade: r?.tipo ?? (m?.dataInicio && m?.dataPrazo ? 'periodo' : 'unica'),
+    diasSemana: r?.tipo === 'semanal' ? r.diasSemana : [],
+    politicaOcorrenciaPerdida: m?.politicaOcorrenciaPerdida ?? 'registrarESeguir',
     politicaAtraso: m?.politicaAtraso ?? 'manterPendente',
     itens: m
       ? itensOrdenados(m).map(([registroId, item]) => ({ registroId, titulo: item.titulo }))
@@ -127,15 +161,19 @@ export function situacao(m: Missao, hoje: string) {
 }
 export function podeExpirar(m: Missao, hoje: string) {
   return (
-    !m.recorrenciaId &&
-    m.politicaAtraso === 'encerrarNaoRealizada' &&
-    situacao(m, hoje) === 'Atrasada'
+    !ehSerie(m) && m.politicaAtraso === 'encerrarNaoRealizada' && situacao(m, hoje) === 'Atrasada'
   );
 }
-function obter(dados: Dados, id: string, revisao: number) {
+function obterModelo(dados: Dados, id: string, revisao: number) {
   const m = dados.missoes[id];
   if (!m || m.revisao !== revisao) throw new ConflitoLocal();
-  if (m.recorrenciaId) throw new Error('Recorrência ainda não implementada');
+  return m;
+}
+function obter(dados: Dados, id: string, revisao: number) {
+  const o = dados.ocorrencias[id];
+  const m = o ? projetarOcorrencia(dados, o) : dados.missoes[id];
+  if (!m || m.revisao !== revisao) throw new ConflitoLocal();
+  if (ehSerie(m)) throw new RegraLocal('Selecione uma ocorrência da série.');
   return m;
 }
 function evento(dados: Dados, m: Missao, tipo: Dados['historico'][string]['tipo'], ctx: Contexto) {
@@ -143,7 +181,8 @@ function evento(dados: Dados, m: Missao, tipo: Dados['historico'][string]['tipo'
     agora = ctx.agora.toISOString();
   dados.historico[id] = {
     id,
-    missaoId: m.id,
+    missaoId: dados.ocorrencias[m.id]?.missaoId ?? m.id,
+    ocorrenciaId: ehOcorrencia(m) ? m.id : undefined,
     tipo,
     data: agora,
     criadaEm: agora,
@@ -156,9 +195,10 @@ function evento(dados: Dados, m: Missao, tipo: Dados['historico'][string]['tipo'
     },
   };
 }
-function atualizar(m: Missao, ctx: Contexto) {
+function atualizar(m: Missao, ctx: Contexto, dados?: Dados) {
   m.revisao += 1;
   m.atualizadaEm = ctx.agora.toISOString();
+  if (dados && ehOcorrencia(m)) atualizarOcorrencia(dados, m);
 }
 function concluir(dados: Dados, m: Missao, ctx: Contexto) {
   if (m.status === 'concluida') return;
@@ -184,10 +224,25 @@ function expirar(dados: Dados, m: Missao, ctx: Contexto) {
   if (!podeExpirar(m, dataLocal(ctx.agora))) return;
   m.encerramento = { motivo: 'naoRealizado', data: ctx.agora.toISOString() };
   evento(dados, m, 'naoRealizada', ctx);
-  atualizar(m, ctx);
+  atualizar(m, ctx, dados);
+}
+export function precisaReconciliar(dados: Dados, hoje: string) {
+  return (
+    proximasDevidas(dados, hoje, 1).length > 0 ||
+    Object.values(dados.missoes).some((m) => podeExpirar(m, hoje)) ||
+    Object.values(dados.ocorrencias).some((o) => {
+      const m = projetarOcorrencia(dados, o);
+      return !!m && podeExpirar(m, hoje);
+    })
+  );
 }
 export function reconciliarPrazos(dados: Dados, ctx: Contexto) {
+  materializarDevidas(dados, dataLocal(ctx.agora), ctx);
   for (const m of Object.values(dados.missoes)) expirar(dados, m, ctx);
+  for (const o of Object.values(dados.ocorrencias)) {
+    const m = projetarOcorrencia(dados, o);
+    if (m) expirar(dados, m, ctx);
+  }
 }
 export function salvarMissao(
   dados: Dados,
@@ -197,7 +252,20 @@ export function salvarMissao(
 ) {
   const v = esquemaEntrada.parse(entrada);
   const agora = ctx.agora.toISOString();
-  const m = anterior ? obter(dados, anterior.id, anterior.revisao) : undefined;
+  const m = anterior ? obterModelo(dados, anterior.id, anterior.revisao) : undefined;
+  const repetida = v.modalidade === 'diaria' || v.modalidade === 'semanal';
+  const regraAnterior = m && regraDaMissao(dados, m);
+  const hoje = dataLocal(ctx.agora);
+  if (m && !!regraAnterior !== repetida)
+    throw new RegraLocal(
+      'Para mudar entre missão única e série, crie uma nova missão. A anterior será preservada.',
+    );
+  if (repetida && !regraAnterior && v.dataInicio < deslocarDia(hoje, -90))
+    throw new RegraLocal('O início de uma nova série pode retroagir no máximo 90 dias.');
+  if (regraAnterior) {
+    if (proximasDevidas(dados, hoje, 1).length)
+      throw new RegraLocal('Aguarde a atualização das ocorrências e tente novamente.');
+  }
   if (!Object.keys(dados.categoriasMissoes).length) {
     for (const categoria of categoriasIniciais(agora))
       dados.categoriasMissoes[categoria.id] = categoria;
@@ -238,7 +306,7 @@ export function salvarMissao(
     if (item.registroId && !antigo) throw new Error('Item inválido');
     checklist[item.registroId ?? ctx.novoId()] = {
       titulo: item.titulo,
-      concluido: antigo?.concluido ?? false,
+      concluido: repetida ? false : (antigo?.concluido ?? false),
       ordem,
     };
   }
@@ -253,7 +321,7 @@ export function salvarMissao(
     dataPrazo: v.dataPrazo || undefined,
     checklist,
     politicaAtraso: v.politicaAtraso,
-    politicaOcorrenciaPerdida: m?.politicaOcorrenciaPerdida ?? 'registrarESeguir',
+    politicaOcorrenciaPerdida: v.politicaOcorrenciaPerdida,
     status: m?.status ?? 'pendente',
     concluidaEm: m?.concluidaEm,
     encerramento: m?.encerramento,
@@ -261,6 +329,40 @@ export function salvarMissao(
     atualizadaEm: agora,
     revisao: (m?.revisao ?? 0) + 1,
   };
+  if (repetida) {
+    const rid = regraAnterior?.id ?? ctx.novoId();
+    const dias = [...v.diasSemana].sort((a, b) => a - b);
+    const mudouAgenda =
+      !!regraAnterior &&
+      (regraAnterior.tipo !== v.modalidade ||
+        regraAnterior.dataInicio !== v.dataInicio ||
+        (regraAnterior.dataFim ?? '') !== v.dataPrazo ||
+        (regraAnterior.tipo === 'semanal' &&
+          v.modalidade === 'semanal' &&
+          JSON.stringify([...regraAnterior.diasSemana].sort((a, b) => a - b)) !==
+            JSON.stringify(dias)));
+    const base = {
+      id: rid,
+      missaoId: id,
+      dataInicio: v.dataInicio,
+      dataFim: v.dataPrazo || undefined,
+      vigenteDesde: mudouAgenda ? deslocarDia(hoje, 1) : regraAnterior?.vigenteDesde,
+      criadaEm: regraAnterior?.criadaEm ?? agora,
+      atualizadaEm: agora,
+      revisao: (regraAnterior?.revisao ?? 0) + 1,
+    };
+    dados.recorrencias[rid] =
+      v.modalidade === 'semanal'
+        ? { ...base, tipo: 'semanal', diasSemana: dias }
+        : { ...base, tipo: 'diaria' };
+    nova.recorrenciaId = rid;
+    nova.status = 'pendente';
+    delete nova.concluidaEm;
+    delete nova.encerramento;
+    dados.missoes[id] = nova;
+    reconciliarPrazos(dados, ctx);
+    return id;
+  }
   dados.missoes[id] = nova;
   // Itens mantidos preservam sua marcação. Remover o último item de uma missão concluída
   // preserva conclusão; adicionar item pendente reabre a missão.
@@ -296,7 +398,7 @@ export function marcarItem(
     throw new Error('Altere o prazo ou política primeiro');
   item.concluido = marcado;
   reconciliarChecklist(dados, m, ctx);
-  atualizar(m, ctx);
+  atualizar(m, ctx, dados);
 }
 export function concluirManual(dados: Dados, id: string, revisao: number, ctx: Contexto) {
   const m = obter(dados, id, revisao);
@@ -309,7 +411,7 @@ export function concluirManual(dados: Dados, id: string, revisao: number, ctx: C
     throw new Error('Conclusão não permitida');
   if (m.status === 'concluida') return;
   concluir(dados, m, ctx);
-  atualizar(m, ctx);
+  atualizar(m, ctx, dados);
 }
 export function reabrirMissao(dados: Dados, id: string, revisao: number, ctx: Contexto) {
   const m = obter(dados, id, revisao);
@@ -321,25 +423,39 @@ export function reabrirMissao(dados: Dados, id: string, revisao: number, ctx: Co
     throw new Error('Desmarque um item para reabrir');
   reabrir(dados, m, ctx);
   reconciliarChecklist(dados, m, ctx);
-  atualizar(m, ctx);
+  atualizar(m, ctx, dados);
 }
 export function excluirMissao(dados: Dados, id: string, revisao: number, ctx: Contexto) {
-  const m = obter(dados, id, revisao);
-  if (Object.values(dados.ocorrencias).some((o) => o.missaoId === id))
-    throw new Error('Missão tem ocorrências');
-  const lixeiraId = ctx.novoId(),
-    agora = ctx.agora.toISOString();
-  dados.lixeira[lixeiraId] = {
-    id: lixeiraId,
-    colecao: 'missoes',
-    registroId: id,
-    conteudo: structuredClone(m),
-    excluidoEm: agora,
-    expiraEm: new Date(ctx.agora.getTime() + 30 * 86400000).toISOString(),
-    criadaEm: agora,
-    atualizadaEm: agora,
-    revisao: 1,
-  };
+  const m = obterModelo(dados, id, revisao);
+  const regra = regraDaMissao(dados, m);
+  const agora = ctx.agora.toISOString();
+  function lixeira(
+    colecao: 'missoes' | 'recorrencias' | 'ocorrencias',
+    registro: Missao | Recorrencia | Dados['ocorrencias'][string],
+  ) {
+    const lid = ctx.novoId();
+    dados.lixeira[lid] = {
+      id: lid,
+      colecao,
+      registroId: registro.id,
+      conteudo: structuredClone(registro),
+      excluidoEm: agora,
+      expiraEm: new Date(ctx.agora.getTime() + 30 * 86400000).toISOString(),
+      criadaEm: agora,
+      atualizadaEm: agora,
+      revisao: 1,
+    };
+  }
+  lixeira('missoes', m);
+  for (const o of Object.values(dados.ocorrencias))
+    if (o.missaoId === id) {
+      lixeira('ocorrencias', o);
+      delete dados.ocorrencias[o.id];
+    }
+  if (regra) {
+    lixeira('recorrencias', regra);
+    delete dados.recorrencias[regra.id];
+  }
   delete dados.missoes[id];
 }
 export function restaurarMissao(dados: Dados, lixeiraId: string, ctx: Contexto) {
@@ -350,19 +466,43 @@ export function restaurarMissao(dados: Dados, lixeiraId: string, ctx: Contexto) 
     Date.parse(l.expiraEm) <= ctx.agora.getTime() ||
     dados.missoes[l.registroId]
   )
-    throw new Error('Restauração não permitida');
-  // O envelope já validou conteúdo, mas valida novamente ao sair da lixeira.
+    throw new RegraLocal('Restauração não permitida.');
   const m = esquemaMissao.parse(l.conteudo);
-  if (m.recorrenciaId || !dados.categoriasMissoes[m.categoriaId])
-    throw new Error('Referências indisponíveis');
+  if (!dados.categoriasMissoes[m.categoriaId]) throw new RegraLocal('Categoria indisponível.');
   if (m.vinculo.tipo === 'local' && !dados.locais[m.vinculo.localId])
     throw new RegraLocal('O local vinculado não está disponível.');
   if (m.vinculo.tipo === 'categoriaLocal' && !dados.categoriasLocais[m.vinculo.categoriaLocalId])
     throw new RegraLocal('A categoria de local não está disponível.');
-  dados.missoes[m.id] = structuredClone(m);
-  atualizar(dados.missoes[m.id]!, ctx);
+  const grupo = Object.values(dados.lixeira).filter(
+    (x) => x.excluidoEm === l.excluidoEm && x.expiraEm === l.expiraEm,
+  );
+  if (m.recorrenciaId) {
+    const lr = grupo.find((x) => x.colecao === 'recorrencias' && x.registroId === m.recorrenciaId);
+    if (!lr || dados.recorrencias[m.recorrenciaId])
+      throw new RegraLocal('A regra da série não está disponível.');
+    const r = esquemaRecorrencia.parse(lr.conteudo);
+    if (r.missaoId !== m.id) throw new RegraLocal('Regra incompatível.');
+    // Não cobrar dias em que a série esteve na lixeira.
+    const amanha = deslocarDia(dataLocal(ctx.agora), 1);
+    r.vigenteDesde = r.vigenteDesde && r.vigenteDesde > amanha ? r.vigenteDesde : amanha;
+    r.revisao++;
+    r.atualizadaEm = ctx.agora.toISOString();
+    dados.recorrencias[r.id] = r;
+    delete dados.lixeira[lr.id];
+    for (const lo of grupo.filter((x) => x.colecao === 'ocorrencias')) {
+      const o = esquemaOcorrencia.parse(lo.conteudo);
+      if (o.missaoId !== m.id) continue;
+      if (dados.ocorrencias[o.id]) throw new RegraLocal('Ocorrência já existente.');
+      o.revisao++;
+      o.atualizadaEm = ctx.agora.toISOString();
+      dados.ocorrencias[o.id] = o;
+      delete dados.lixeira[lo.id];
+    }
+  }
+  dados.missoes[m.id] = m;
+  atualizar(m, ctx);
   delete dados.lixeira[lixeiraId];
-  expirar(dados, dados.missoes[m.id]!, ctx);
+  reconciliarPrazos(dados, ctx);
 }
 export function correspondeLocal(dados: Dados, m: Missao, filtro: string) {
   if (!filtro || entradaPara(m).vinculo === filtro) return true;
@@ -384,6 +524,7 @@ export const FILTROS = [
   'Atrasadas',
   'Concluídas',
   'Encerradas',
+  'Séries',
 ] as const;
 export type Filtro = (typeof FILTROS)[number];
 export function selecionarMissoes(
@@ -394,7 +535,9 @@ export function selecionarMissoes(
   prioridade = '',
   local = '',
 ) {
-  return Object.values(dados.missoes)
+  return (
+    filtro === 'Séries' ? Object.values(dados.missoes).filter(ehSerie) : projetarLista(dados, hoje)
+  )
     .filter((m) => {
       const s = situacao(m, hoje);
       if (
@@ -404,6 +547,8 @@ export function selecionarMissoes(
       )
         return false;
       switch (filtro) {
+        case 'Séries':
+          return true;
         case 'Todas':
           return !m.encerramento;
         case 'Pendentes':
@@ -413,6 +558,7 @@ export function selecionarMissoes(
             (s === 'Pendente' || s === 'Atrasada') &&
             (m.dataInicio === hoje ||
               m.dataPrazo === hoje ||
+              (!!m.dataInicio && !!m.dataPrazo && m.dataInicio <= hoje && hoje <= m.dataPrazo) ||
               (!m.dataPrazo && (!m.dataInicio || m.dataInicio <= hoje)))
           );
         case 'Próximas':

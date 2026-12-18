@@ -4,7 +4,7 @@ import { Painel } from '../../componentes/Painel/Painel';
 import { Status } from '../../componentes/Status/Status';
 import { useAgora, useDadosAplicacao } from '../../estado/DadosAplicacao';
 import { esquemaMissao } from '../../nucleo/dados/contratos';
-import { contextoAtual, restaurarMissao } from './regras';
+import { contextoAtual, formatarData, restaurarMissao } from './regras';
 import estilos from './Missoes.module.css';
 
 const tipos = { conclusao: 'Concluída', naoRealizada: 'Não realizada', reabertura: 'Reaberta' };
@@ -34,6 +34,9 @@ export function HistoricoLixeira() {
                 <strong>{h.snapshot.titulo}</strong>
                 <span>
                   {tipos[h.tipo]} · {h.snapshot.categoria}
+                  {h.ocorrenciaId
+                    ? ' · Ocorrência de ' + formatarData(h.ocorrenciaId.split(':')[1]!)
+                    : ''}
                 </span>
                 <small>{formatoInstante(h.data)}</small>
               </li>
@@ -55,7 +58,10 @@ export function HistoricoLixeira() {
               const expirado = Date.parse(l.expiraEm) <= agora;
               return (
                 <li key={l.id}>
-                  <strong>{m.data.titulo}</strong>
+                  <strong>
+                    {m.data.titulo}
+                    {m.data.recorrenciaId ? ' (série)' : ''}
+                  </strong>
                   <small>
                     {expirado
                       ? 'Prazo de restauração encerrado'

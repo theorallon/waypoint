@@ -1,5 +1,6 @@
 .tela {
   display: grid;
+  align-content: start;
   gap: 1rem;
   padding: 1rem;
   max-width: 90rem;
@@ -77,4 +78,18 @@
   .duas {
     grid-template-columns: 1fr;
   }
+}
+
+.tela h1 {
+  text-align: center;
+}
+.colunas:has(> :only-child) {
+  max-width: 64rem;
+  margin-inline: auto;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tela > .acoes {
+  justify-content: center;
 }

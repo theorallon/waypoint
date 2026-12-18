@@ -75,7 +75,7 @@ async function criarPelaTela(nome: string, itens: string[] = []) {
 
 test('navega pelas cinco telas e marca a aba atual', () => {
   ambiente().abrir();
-  expect(titulo()).toContain('Mapa ilustrativo');
+  expect(titulo()).toContain('Mapa');
   for (const aba of ['Missões', 'Calendário', 'Locais', 'Ajustes', 'Mapa'] as const) {
     clicar('link', aba);
     expect(titulo()).toContain(aba);
@@ -84,7 +84,7 @@ test('navega pelas cinco telas e marca a aba atual', () => {
 });
 test('rota desconhecida volta ao mapa, sem dados fictícios', () => {
   ambiente().abrir('/nao-existe');
-  expect(titulo()).toContain('Mapa ilustrativo');
+  expect(titulo()).toContain('Mapa');
   expect(screen.getByText('Nenhuma missão pendente.')).toBeDefined();
 });
 test('mapa abre e fecha detalhes com restauração de foco; zoom indisponível', async () => {
@@ -306,4 +306,100 @@ test('arquiva a Casa com missão pendente somente após indicar novo destino', a
   expect(r.ok && Object.values(r.valor.dados.locais)[0]?.arquivadoEm).toBeTruthy();
   expect(r.ok && Object.values(r.valor.dados.missoes)[0]?.vinculo).toEqual({ tipo: 'nenhum' });
   expect(screen.getByRole('button', { name: /Residência fictícia/ })).toBeDefined();
+});
+
+test('cria série de 10 dias e conclui somente a ocorrência de hoje no calendário', async () => {
+  const a = ambiente();
+  a.abrir('/missoes');
+  clicar('button', 'Nova missão');
+  preencher('Título', 'Rotina de teste');
+  preencher('Categoria da missão', categoriasIniciais(new Date().toISOString())[0]!.id);
+  preencher('Repetição', 'diaria');
+  fireEvent.click(dialogo().getByRole('button', { name: '10 dias' }));
+  fireEvent.click(dialogo().getByRole('button', { name: 'Adicionar item' }));
+  preencher('Item 1', 'Revisar');
+  fireEvent.click(dialogo().getByRole('button', { name: 'Salvar missão' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  clicar('link', 'Calendário');
+  clicar('button', /Rotina de teste — Pendente/);
+  const detalhe = () => within(screen.getByRole('region', { name: 'Rotina de teste' }));
+  fireEvent.click(detalhe().getByRole('checkbox', { name: 'Revisar' }));
+  await waitFor(() => expect(detalhe().getByText('Concluída')).toBeDefined());
+  clicar('link', 'Missões');
+  clicar('button', 'Próximas');
+  clicar('button', /Rotina de teste Agendada/);
+  expect(detalhe().getByRole<HTMLInputElement>('checkbox', { name: 'Revisar' }).checked).toBe(
+    false,
+  );
+  expect(detalhe().getByRole<HTMLInputElement>('checkbox', { name: 'Revisar' }).disabled).toBe(
+    true,
+  );
+  expect(a.repositorio.carregar().ok).toBe(true);
+});
+test('calendário navega mês e cria missão com data selecionada, sem forçar GPS', async () => {
+  const a = ambiente();
+  a.abrir('/calendario');
+  clicar('button', 'Próximo mês');
+  const primeiro = screen.getByRole('button', { name: /^1 de .+ de \d{4}/ });
+  fireEvent.click(primeiro);
+  clicar('button', 'Nova missão neste dia');
+  const inicio = dialogo().getByLabelText<HTMLInputElement>('Data de início').value;
+  expect(inicio.endsWith('-01')).toBe(true);
+  preencher('Título', 'Tarefa futura');
+  preencher('Categoria da missão', categoriasIniciais(new Date().toISOString())[0]!.id);
+  fireEvent.click(dialogo().getByRole('button', { name: 'Salvar missão' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(screen.getByRole('button', { name: /Tarefa futura — Agendada/ })).toBeDefined();
+  clicar('button', 'Mês anterior');
+  expect(screen.queryByRole('button', { name: /Tarefa futura — Agendada/ })).toBeNull();
+  clicar('button', 'Próximo mês');
+  expect(screen.getByRole('button', { name: /Tarefa futura — Agendada/ })).toBeDefined();
+});
+
+test('cadastro de local interpreta link sem gravar antes da confirmação', async () => {
+  const a = ambiente();
+  a.abrir('/locais');
+  clicar('button', 'Novo local');
+  preencher('Nome do local', 'Local pelo link');
+  preencher('Categoria de local', 'b0000000-0000-4000-8000-000000000003');
+  preencher('Link do Google Maps (opcional)', 'https://www.google.com/maps/@0.1,0.2,15z');
+  fireEvent.click(dialogo().getByRole('button', { name: 'Extrair coordenadas do link' }));
+  expect(dialogo().getByLabelText<HTMLInputElement>('Latitude').value).toBe('0.1');
+  expect(dialogo().getByLabelText<HTMLInputElement>('Longitude').value).toBe('0.2');
+  expect(a.armazenamento.getItem(a.repositorio.chave)).toBeNull();
+  fireEvent.click(dialogo().getByRole('button', { name: 'Salvar local' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  const r = a.repositorio.carregar();
+  expect(r.ok && Object.values(r.valor.dados.locais)[0]?.coordenadas).toEqual({
+    latitude: 0.1,
+    longitude: 0.2,
+  });
+});
+test('missão com novo ponto cria local temporário e vínculo na mesma gravação', async () => {
+  const a = ambiente();
+  a.abrir('/missoes');
+  clicar('button', 'Nova missão');
+  preencher('Título', 'Tarefa com ponto');
+  preencher('Categoria da missão', categoriasIniciais(new Date().toISOString())[0]!.id);
+  preencher('Localização', 'novoPonto');
+  preencher('Categoria do ponto', 'b0000000-0000-4000-8000-000000000003');
+  preencher('Link do Google Maps (opcional)', 'https://maps.google.com/?q=0.1,0.2');
+  fireEvent.click(dialogo().getByRole('button', { name: 'Extrair coordenadas do link' }));
+  expect(a.armazenamento.getItem(a.repositorio.chave)).toBeNull();
+  fireEvent.click(dialogo().getByRole('button', { name: 'Salvar missão' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  const r = a.repositorio.carregar();
+  if (!r.ok) throw Error('Falha ao ler dados');
+  const l = Object.values(r.valor.dados.locais)[0]!;
+  expect(l.tipo).toBe('temporario');
+  expect(l.coordenadas).toEqual({ latitude: 0.1, longitude: 0.2 });
+  expect(Object.values(r.valor.dados.missoes)[0]?.vinculo).toEqual({
+    tipo: 'local',
+    localId: l.id,
+  });
+  clicar('link', 'Mapa');
+  clicar('button', 'Filtros e locais');
+  fireEvent.change(screen.getByLabelText('Ir para local'), { target: { value: l.id } });
+  expect(screen.getByRole('region', { name: 'Missões neste local' })).toBeDefined();
+  expect(screen.getByRole('button', { name: /Tarefa com ponto/ })).toBeDefined();
 });

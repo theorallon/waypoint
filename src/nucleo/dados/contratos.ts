@@ -86,7 +86,13 @@ export const esquemaMissao = z
     message: 'Intervalo inválido',
   });
 
-const regraBase = { ...base, missaoId: id, dataInicio: data, dataFim: data.optional() };
+const regraBase = {
+  ...base,
+  missaoId: id,
+  dataInicio: data,
+  dataFim: data.optional(),
+  vigenteDesde: data.optional(),
+};
 export const esquemaRecorrencia = z
   .discriminatedUnion('tipo', [
     z.strictObject({ ...regraBase, tipo: z.literal('diaria') }),
@@ -121,6 +127,7 @@ export const esquemaOcorrencia = z
     revisaoRegra: revisao,
   })
   .refine(conclusaoCoerente, 'Conclusão incoerente')
+  .refine((v) => !v.dataPrazo || v.dataPrazo >= v.dataProgramada, 'Prazo da ocorrência inválido')
   .refine(
     (v) => v.id === idOcorrencia(v.missaoId, v.dataProgramada),
     'ID de ocorrência divergente',
@@ -228,8 +235,12 @@ export const esquemaDados = esquemaDadosBase.superRefine((v, ctx) => {
       erro(['recorrencias', r.id, 'missaoId'], 'Missão da recorrência incompatível');
   }
   for (const o of Object.values(v.ocorrencias)) {
-    if (!existe(v.missoes, o.missaoId))
-      erro(['ocorrencias', o.id, 'missaoId'], 'Missão inexistente');
+    const m = v.missoes[o.missaoId];
+    const r = m?.recorrenciaId ? v.recorrencias[m.recorrenciaId] : undefined;
+    if (!m || !r || r.missaoId !== m.id)
+      erro(['ocorrencias', o.id, 'missaoId'], 'Série da ocorrência inexistente');
+    else if (o.revisaoRegra > r.revisao)
+      erro(['ocorrencias', o.id, 'revisaoRegra'], 'Revisão de regra inexistente');
   }
   if (v.configuracoes.casaId) {
     const casa = v.locais[v.configuracoes.casaId];
@@ -239,6 +250,8 @@ export const esquemaDados = esquemaDadosBase.superRefine((v, ctx) => {
 });
 export type Dados = z.infer<typeof esquemaDados>;
 export type Missao = z.infer<typeof esquemaMissao>;
+export type Recorrencia = z.infer<typeof esquemaRecorrencia>;
+export type Ocorrencia = z.infer<typeof esquemaOcorrencia>;
 export type Local = z.infer<typeof esquemaLocal>;
 export type CategoriaMissao = z.infer<typeof esquemaCategoriaMissao>;
 

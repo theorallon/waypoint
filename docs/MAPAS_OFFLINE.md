@@ -2,7 +2,7 @@
 
 ## Direção aprovada
 
-MapLibre GL JS renderiza mapa geográfico real; MapTiler Cloud é fornecedor online. Estilo 2D com opção de inclinação e rotação, marcadores personalizados com ícone/cor, painel de missões e detalhes. O mapa não é um desenho de cidade fictícia na aplicação final. O rascunho usava geometria ilustrativa apenas para composição de tela.
+MapLibre GL JS renderiza mapa geográfico real; MapTiler Cloud é fornecedor online aprovado, disponível via chave pública gratuita autorizada. Fase 7 usa OpenFreeMap como alternativa reversível padrão sem chave; não há garantia de serviço ou direito de download em massa. Estilo 2D com opção de inclinação e rotação, marcadores personalizados com ícone/cor, painel de missões e detalhes. O mapa não é um desenho de cidade fictícia na aplicação final. O rascunho usava geometria ilustrativa apenas para composição de tela.
 
 ## Cadastro e GPS
 
@@ -52,3 +52,5 @@ O fato de MapTiler ser provedor online não autoriza baixar tiles em lote. Termo
 | Abrir Google Maps | Depende do app/serviço externo e conexão |
 
 Não exigir localização atual para abrir ou usar qualquer funcionalidade que não dependa dela. Sem histórico de percurso, sem rastreamento em segundo plano.
+
+A instância pública OpenFreeMap não equivale a uma licença de download de tiles em lote. O projeto fornece também arquivos de planeta em MBTiles/PMTiles; avaliar recortes/formatos/infraestrutura para a Fase 8, sem inferir que um download regional pequeno existe ou funciona no navegador.

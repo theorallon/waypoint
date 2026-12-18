@@ -26,3 +26,10 @@ Use documentação oficial e termos atuais na fase pertinente. Os links são pon
 ## Procedimento de validação
 
 Para cada dependência externa, registrar nome/versão, fonte/URL, data de consulta, finalidade, licença/termos, custo/limites, comportamento quando indisponível, plataformas testadas e decisão em DECISOES.md/PROGRESSO.md. Evitar prometer uma integração antes de prova de conceito executada. Nenhum serviço pago permitido.
+
+## Fase 7 — fontes oficiais consultadas
+
+- [OpenFreeMap](https://openfreemap.org/) — instância pública gratuita, estilos, atribuição, dados OSM; [integração oficial MapLibre/Vite](https://openfreemap.org/quick_start/).
+- [MapTiler preços Cloud](https://www.maptiler.com/cloud/pricing/) e [medição de franquia](https://docs.maptiler.com/guides/account/sessions-vs-requests/) — plano Free suspende serviço no limite, nenhuma cobrança habilitada.
+- [MapTiler atribuição](https://docs.maptiler.com/guides/map-design/attribution/add-attribution/) — manter atribuição e logo no plano Free. [MapTiler geocoding](https://docs.maptiler.com/cloud/api/geocoding/) — busca explícita no navegador, sem guardar resposta remota.
+- [Uso Nominatim público](https://operations.osmfoundation.org/policies/nominatim/) — não integrado como geocodificador automático; há limites, restrições específicas para código gerado e orientação de privacidade.

@@ -22,6 +22,8 @@ import {
 } from './regras';
 import { Personalizacao } from './Personalizacao';
 import estilos from './Locais.module.css';
+import { CapturaCoordenadas } from '../mapa/CapturaCoordenadas';
+import { textoCoordenada, type Ponto } from '../mapa/coordenadas';
 
 export function FormularioCategoria({
   dados,
@@ -110,10 +112,12 @@ export function FormularioCategoria({
 export function FormularioLocal({
   dados,
   anterior,
+  pontoInicial,
   aoSalvar,
 }: {
   dados: Dados;
   anterior?: Local;
+  pontoInicial?: Ponto;
   aoSalvar: (id: string) => void;
 }) {
   const { alterar, ocupado, falha } = useDadosAplicacao();
@@ -126,8 +130,22 @@ export function FormularioLocal({
     setError,
     clearErrors,
     formState: { errors, isSubmitting },
-  } = useForm<EntradaLocal>({ defaultValues: entradaLocal(anterior) });
-  const [categoriaId, icone, cor] = useWatch({ control, name: ['categoriaId', 'icone', 'cor'] });
+  } = useForm<EntradaLocal>({
+    defaultValues: {
+      ...entradaLocal(anterior),
+      ...(!anterior && pontoInicial
+        ? {
+            nome: pontoInicial.nome ?? '',
+            latitude: textoCoordenada(pontoInicial.latitude),
+            longitude: textoCoordenada(pontoInicial.longitude),
+          }
+        : {}),
+    },
+  });
+  const [categoriaId, icone, cor, urlMaps] = useWatch({
+    control,
+    name: ['categoriaId', 'icone', 'cor', 'urlMaps'],
+  });
   const categorias = categoriasDe(dados, 'categoriasLocais', new Date().toISOString()).filter(
     (c) => !c.arquivadoEm || c.id === anterior?.categoriaId,
   );
@@ -213,8 +231,7 @@ export function FormularioLocal({
         />
       </div>
       <p className={estilos.info}>
-        Nesta fase, informe as coordenadas manualmente. Seleção no mapa, posição atual e leitura do
-        link serão integradas na fase de mapa e GPS.
+        Informe as coordenadas ou escolha um ponto no mapa antes de abrir este cadastro.
       </p>
       <CampoTexto
         rotulo="Endereço (opcional)"
@@ -230,6 +247,15 @@ export function FormularioLocal({
         maxLength={2000}
         erro={errors.urlMaps?.message}
         disabled={bloqueado}
+      />
+      <CapturaCoordenadas
+        link={urlMaps}
+        disabled={bloqueado}
+        aoCapturar={(p) => {
+          setValue('latitude', textoCoordenada(p.latitude), { shouldDirty: true });
+          setValue('longitude', textoCoordenada(p.longitude), { shouldDirty: true });
+          clearErrors(['latitude', 'longitude']);
+        }}
       />
       <Campo rotulo="Descrição" erro={errors.descricao?.message}>
         {(atributos) => (
