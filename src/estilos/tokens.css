@@ -1,0 +1,20 @@
+/* Paleta aprovada: docs/DESIGN_SYSTEM.md */
+:root {
+  --fundo: #1c192e;
+  --barra: #1f1a32;
+  --superficie: #242039;
+  --superficie-elevada: #352747;
+  --selecao-fundo: #3d2a50;
+  --borda: #56466b;
+  --texto: #f8f5ff;
+  --texto-secundario: #cdbce6;
+  --destaque: #ff83cf;
+  --texto-sobre-destaque: #301a35;
+  --sucesso: #63e5d7;
+  --violeta: #c3a0ff;
+  --ciano: #7ed6ff;
+  --azul-lilas: #b1b1ff;
+  --prioridade-alta: #ff99d8;
+  --raio: 0.5rem;
+  color-scheme: dark;
+}

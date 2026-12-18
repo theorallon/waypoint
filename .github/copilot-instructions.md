@@ -1,0 +1,3 @@
+# GitHub Copilot — WAYPOINT
+
+Leia e siga `AGENTS.md` na raiz, `README.md`, `docs/PROGRESSO.md`, `docs/ROADMAP.md` e `docs/DECISOES.md`. Consulte somente os documentos relevantes à alteração. DEV Sênior + DBA Sênior + QA Sênior; interface/código em português brasileiro, arquitetura modular simplificada, custo zero, JSON + LocalStorage + Firebase Realtime Database. Não introduza IndexedDB ou SQL para dados de aplicação. Não implemente funcionalidades futuras. Respeite as regras de privacidade, testes, checkpoint, main privada e ausência de GitHub Actions. Não modificar decisões aprovadas sem autorização.

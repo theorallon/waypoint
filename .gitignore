@@ -1,0 +1,23 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.firebase/
+firebase-debug.log*
+database-debug.log*
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+
+# Dados pessoais / backups / arquivos cartográficos locais não devem ir ao Git.
+backups/
+dados-reais/
+mapas-offline/
+*.pmtiles
+*serviceAccount*.json
+*service-account*.json
